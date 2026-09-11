@@ -128,10 +128,9 @@ def scan_staging() -> dict[str, dict]:
             if not album_dir.is_dir():
                 continue
             files = [f for f in album_dir.iterdir() if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS]
-            if not files:
-                continue
+            all_files = [f for f in album_dir.iterdir() if f.is_file()]
             size = sum(f.stat().st_size for f in files)
-            mtime = max(f.stat().st_mtime for f in files)
+            mtime = max((f.stat().st_mtime for f in all_files), default=album_dir.stat().st_mtime)
             releases.append((album_dir.name, len(files), size, mtime))
             total_size += size
         result[artist_dir.name] = {"releases": releases, "total_size": total_size}
