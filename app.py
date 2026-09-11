@@ -241,15 +241,16 @@ def lidarr_albums_for_artist(artist_id: int) -> list[dict]:
 
 
 def match_album(folder_name: str, albums: list[dict]) -> dict | None:
-    """folder_name viene como '[2019] Nuclear'."""
+    """folder_name viene como '[2019] Nuclear'.
+
+    Solo coincidencia exacta (tras normalizar acentos/mayusculas): un
+    fallback por subcadena causaba falsos positivos, ej. 'Nuclear' emparejaba
+    con 'Madrid Nuclear En Directo' solo por contener esa palabra.
+    """
     title = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
     target = _normalize(title)
     for album in albums:
         if _normalize(album["title"]) == target:
-            return album
-    for album in albums:
-        norm_album = _normalize(album["title"])
-        if norm_album and (norm_album in target or target in norm_album):
             return album
     return None
 
@@ -297,14 +298,10 @@ def yt_music_release_types(artist_name: str) -> dict[str, str]:
 
 
 def match_yt_type(folder_name: str, yt_types: dict[str, str]) -> str | None:
+    """Solo coincidencia exacta, por la misma razon que match_album."""
     title = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
     target = _normalize(title)
-    if target in yt_types:
-        return yt_types[target]
-    for norm_title, t in yt_types.items():
-        if norm_title and (norm_title in target or target in norm_title):
-            return t
-    return None
+    return yt_types.get(target)
 
 
 def monitored_release_id(album: dict) -> int | None:
