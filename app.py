@@ -669,6 +669,10 @@ PAGE = """
   details.lidarr-only { margin: .6rem 0; border: 1px solid #2a2a2a; border-radius: 6px; padding: .4rem .6rem; }
   details.lidarr-only summary { cursor: pointer; color: #aaa; font-size: .85rem; }
   details.lidarr-only table { margin-top: .5rem; }
+  details.artist summary { cursor: pointer; list-style: none; }
+  details.artist summary::-webkit-details-marker { display: none; }
+  details.artist summary h3::before { content: "\25b8"; display: inline-block; margin-right: .4rem; color: #777; transition: transform .1s; }
+  details.artist[open] summary h3::before { transform: rotate(90deg); }
   form.add { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
   form.add input { padding: .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; }
   form.add input[name=name] { width: 160px; }
@@ -745,10 +749,15 @@ PAGE = """
   {% else %}
     <a href="{{ url_for('index', show_dismissed=1) }}">Ver descartados ({{ dismissed_count }})</a>
   {% endif %}
+  &middot;
+  <button type="button" class="small ghost" onclick="document.querySelectorAll('details.artist').forEach(d => d.open = false)">Colapsar todo</button>
+  <button type="button" class="small ghost" onclick="document.querySelectorAll('details.artist').forEach(d => d.open = true)">Expandir todo</button>
 </p>
 {% for artist in artists %}
-<div class="artist">
-  <h3>{{ artist.name }}
+<details class="artist" open>
+  <summary>
+    <h3>{{ artist.name }}
+    <span onclick="event.stopPropagation()">
     {% if artist.name|norm in lidarr_names %}
       <span class="badge ok">En Lidarr</span>
     {% else %}
@@ -764,7 +773,9 @@ PAGE = """
       <button class="small" type="submit">Importar todo ({{ artist.importable_total }})</button>
     </form>
     {% endif %}
-  </h3>
+    </span>
+    </h3>
+  </summary>
   <div class="path-row">
     <small>Ruta para Importacion Manual en Lidarr:</small>
     <code>{{ lidarr_staging_path }}/{{ artist.name }}</code>
@@ -866,7 +877,7 @@ PAGE = """
     {% endfor %}
   </table>
   {% endfor %}
-</div>
+</details>
 {% else %}
 <p><small>Aun no hay nada descargado.</small></p>
 {% endfor %}
