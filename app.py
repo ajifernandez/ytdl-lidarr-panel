@@ -646,7 +646,8 @@ PAGE = """
 <meta http-equiv="refresh" content="20">
 <title>YouTube -&gt; Lidarr</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
+  body { font-family: system-ui, sans-serif; max-width: 1200px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
+  * { box-sizing: border-box; }
   h1 { font-size: 1.4rem; }
   h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #444; padding-bottom: .3rem; }
   h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: #ccc; }
@@ -659,6 +660,7 @@ PAGE = """
   button { padding: .4rem .9rem; border-radius: 4px; border: none; background: #2d6cdf; color: white; cursor: pointer; }
   button.small { padding: .2rem .6rem; font-size: .85rem; }
   .artist { border: 1px solid #333; border-radius: 6px; padding: .8rem 1rem; margin-bottom: 1rem; }
+  .artist h3, h4 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
   .artist h3 { margin: 0 0 .4rem; }
   .badge { font-size: .75rem; padding: .1rem .5rem; border-radius: 10px; margin-left: .5rem; white-space: nowrap; }
   .badge.ok { background: #1e5c2a; }
@@ -671,18 +673,31 @@ PAGE = """
   .badge.status-imported { background: #1e5c2a; color: #cfe }
   .badge.status-pending { background: #5c4a1e; color: #ffe9b3; }
   .badge.status-none { background: #3a3a3a; color: #999; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  td, th { text-align: left; padding: .2rem .4rem; border-bottom: 1px solid #2a2a2a; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
+  td, th { text-align: left; padding: .4rem; border-bottom: 1px solid #2a2a2a; overflow-wrap: break-word; vertical-align: top; }
+  table.releases col.col-release { width: 24%; }
+  table.releases col.col-status { width: 11%; }
+  table.releases col.col-tracks { width: 6%; }
+  table.releases col.col-size { width: 8%; }
+  table.releases col.col-updated { width: 9%; }
+  table.releases col.col-actions { width: 42%; }
+  table.subs col.col-cat { width: 18%; }
+  table.subs col.col-artist { width: 18%; }
+  table.subs col.col-url { width: 64%; }
+  table.subs td { overflow-wrap: anywhere; }
   tr.dismissed { opacity: .45; }
-  code { background: #1c1c1c; padding: .1rem .3rem; border-radius: 3px; }
-  .path-row { display: flex; align-items: center; gap: .5rem; }
+  code { background: #1c1c1c; padding: .1rem .3rem; border-radius: 3px; overflow-wrap: anywhere; }
+  .path-row { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
   .msg { padding: .6rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
   .msg.ok { background: #1e5c2a; }
   .msg.err { background: #6b1e1e; }
   a { color: #7ba9ff; }
   small { color: #999; }
-  .btn-row { display: flex; gap: .3rem; }
-  button.ghost { background: #333; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .btn-row form { display: flex; gap: .2rem; flex-wrap: wrap; align-items: center; margin: 0; }
+  .btn-row input[type=text] { flex: 1 1 110px; min-width: 90px; max-width: 100%; padding: .25rem .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
+  button.ghost, a.ghost-link { background: #333; }
+  a.ghost-link { display: inline-block; padding: .2rem .6rem; border-radius: 4px; color: #eee; text-decoration: none; font-size: .85rem; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -749,8 +764,12 @@ PAGE = """
     </form>
     {% endif %}
   </h4>
-  <table>
-    <tr><th>Lanzamiento</th><th>En Lidarr</th><th>Pistas</th><th>Tamano</th><th>Actualizado</th><th></th></tr>
+  <table class="releases">
+    <colgroup>
+      <col class="col-release"><col class="col-status"><col class="col-tracks">
+      <col class="col-size"><col class="col-updated"><col class="col-actions">
+    </colgroup>
+    <tr><th>Lanzamiento</th><th>En Lidarr</th><th>Pistas</th><th>Tamano</th><th>Actualizado</th><th>Acciones</th></tr>
     {% for item in group.releases %}
     {% set r = item.r %}
     <tr{% if r.dismissed %} class="dismissed"{% endif %}>
@@ -783,13 +802,13 @@ PAGE = """
         </form>
         {% endif %}
         {% if r.mb_url %}
-        <a class="small ghost" href="{{ r.mb_url }}" target="_blank" style="display:inline-block;padding:.2rem .6rem;border-radius:4px;background:#333;color:#eee;text-decoration:none;">Preparar en MusicBrainz</a>
+        <a class="ghost-link" href="{{ r.mb_url }}" target="_blank">Preparar en MusicBrainz</a>
         {% endif %}
         {% if artist.name|norm in lidarr_names and r.lidarr_status == 'none' %}
-        <form method="post" action="{{ url_for('link_album') }}" style="display:inline-flex;gap:.2rem;">
+        <form method="post" action="{{ url_for('link_album') }}">
           <input type="hidden" name="artist" value="{{ artist.name }}">
           <input type="hidden" name="folder" value="{{ item.album }}">
-          <input type="text" name="mbid_or_url" placeholder="MBID o URL de Lidarr/MusicBrainz" style="width:200px;padding:.2rem .4rem;border-radius:4px;border:1px solid #444;background:#1c1c1c;color:#eee;font-size:.8rem;">
+          <input type="text" name="mbid_or_url" placeholder="MBID o URL de Lidarr/MusicBrainz">
           <button class="small ghost" type="submit">Vincular</button>
         </form>
         {% endif %}
@@ -817,7 +836,8 @@ PAGE = """
 {% endfor %}
 
 <h2>Subscripciones actuales</h2>
-<table>
+<table class="subs">
+  <colgroup><col class="col-cat"><col class="col-artist"><col class="col-url"></colgroup>
   <tr><th>Categoria</th><th>Artista</th><th>URL</th></tr>
   {% for category, name, url in subscriptions %}
   <tr><td>{{ category }}</td><td>{{ name }}</td><td><a href="{{ url }}" target="_blank">{{ url }}</a></td></tr>
