@@ -671,7 +671,7 @@ PAGE = """
   details.lidarr-only table { margin-top: .5rem; }
   details.artist summary { cursor: pointer; list-style: none; }
   details.artist summary::-webkit-details-marker { display: none; }
-  details.artist summary h3::before { content: "\25b8"; display: inline-block; margin-right: .4rem; color: #777; transition: transform .1s; }
+  details.artist summary h3::before { content: "▸"; display: inline-block; margin-right: .4rem; color: #777; transition: transform .1s; font-size: 1rem; }
   details.artist[open] summary h3::before { transform: rotate(90deg); }
   form.add { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
   form.add input { padding: .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; }
@@ -787,14 +787,22 @@ PAGE = """
   <details class="lidarr-only">
     <summary>Albumes en Lidarr sin vincular a ninguna carpeta ({{ artist.lidarr_only|length }})</summary>
     <table>
-      <colgroup><col style="width:34%"><col style="width:14%"><col style="width:10%"><col style="width:42%"></colgroup>
-      <tr><th>Titulo</th><th>Tipo</th><th>Año</th><th>MBID</th></tr>
+      <colgroup><col style="width:24%"><col style="width:10%"><col style="width:7%"><col style="width:24%"><col style="width:35%"></colgroup>
+      <tr><th>Titulo</th><th>Tipo</th><th>Año</th><th>MBID</th><th>Descargar de YouTube Music</th></tr>
       {% for a in artist.lidarr_only %}
       <tr>
         <td>{{ a.title }}</td>
         <td>{{ a.albumType }}{% if 'Live' in (a.secondaryTypes or []) %} (directo){% endif %}</td>
         <td>{{ a.releaseDate[:4] if a.releaseDate else '?' }}</td>
         <td><code>{{ a.foreignAlbumId }}</code> <a href="{{ lidarr_web_url }}/album/{{ a.foreignAlbumId }}" target="_blank">abrir</a></td>
+        <td>
+          <form method="post" action="{{ url_for('add') }}" style="display:flex;gap:.3rem;flex-wrap:wrap;">
+            <input type="hidden" name="name" value="{{ artist.name }}">
+            <input type="hidden" name="category" value="{{ default_category }}">
+            <input type="url" name="url" placeholder="URL de music.youtube.com" required style="flex:1 1 140px;min-width:100px;padding:.2rem .4rem;border-radius:4px;border:1px solid #444;background:#1c1c1c;color:#eee;font-size:.8rem;">
+            <button class="small ghost" type="submit">Añadir</button>
+          </form>
+        </td>
       </tr>
       {% endfor %}
     </table>
