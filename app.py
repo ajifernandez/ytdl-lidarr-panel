@@ -165,6 +165,18 @@ def save_overrides(overrides: dict[str, str]) -> None:
     OVERRIDES_PATH.write_text(json.dumps(overrides, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
+def get_override(artist_name: str, folder_name: str) -> tuple[str | None, int]:
+    """Devuelve (mbid, numero_de_disco). Discos multiples (CD1/CD2) reinician
+    la numeracion de pista en Lidarr, asi que hay que saber a cual de los
+    medios corresponde la carpeta para no mezclar pistas."""
+    ov = load_overrides().get(f"{artist_name}/{folder_name}")
+    if ov is None:
+        return None, 1
+    if isinstance(ov, str):
+        return ov, 1
+    return ov.get("mbid"), int(ov.get("medium", 1) or 1)
+
+
 _MBID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 
 
@@ -303,8 +315,7 @@ def resolve_album(artist_name: str, folder_name: str, albums: list[dict]) -> dic
     """Como match_album, pero mirando antes un vinculo manual guardado
     (para cuando el nombre no coincide pero sabemos que es el mismo album,
     ej. 'Madrid Nuclear - En Directo' vs el 'Madrid nuclear' de Lidarr)."""
-    key = f"{artist_name}/{folder_name}"
-    mbid = load_overrides().get(key)
+    mbid, _medium = get_override(artist_name, folder_name)
     if mbid:
         for album in albums:
             if album.get("foreignAlbumId") == mbid:
@@ -463,6 +474,9 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
         tracks = lidarr_get("/track", albumReleaseId=release_id)
     except requests.RequestException as exc:
         return False, f"Fallo leyendo pistas de Lidarr: {exc}"
+
+    _mbid, medium = get_override(artist_name, folder_name)
+    tracks = [t for t in tracks if t.get("mediumNumber", 1) == medium]
     track_by_num = {int(t["trackNumber"]): t["id"] for t in tracks if str(t.get("trackNumber", "")).isdigit()}
 
     folder_path = f"{LIDARR_STAGING_PATH}/{artist_name}/{folder_name}"
@@ -652,6 +666,9 @@ PAGE = """
   h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #444; padding-bottom: .3rem; }
   h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: #ccc; }
   h4 small { font-weight: normal; color: #777; }
+  details.lidarr-only { margin: .6rem 0; border: 1px solid #2a2a2a; border-radius: 6px; padding: .4rem .6rem; }
+  details.lidarr-only summary { cursor: pointer; color: #aaa; font-size: .85rem; }
+  details.lidarr-only table { margin-top: .5rem; }
   form.add { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
   form.add input { padding: .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; }
   form.add input[name=name] { width: 160px; }
@@ -696,6 +713,7 @@ PAGE = """
   .btn-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
   .btn-row form { display: flex; gap: .2rem; flex-wrap: wrap; align-items: center; margin: 0; }
   .btn-row input[type=text] { flex: 1 1 110px; min-width: 90px; max-width: 100%; padding: .25rem .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
+  .btn-row input[type=number] { width: 3.5rem; flex: 0 0 auto; padding: .25rem .3rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
   button.ghost, a.ghost-link { background: #333; }
   a.ghost-link { display: inline-block; padding: .2rem .6rem; border-radius: 4px; color: #eee; text-decoration: none; font-size: .85rem; white-space: nowrap; }
 </style>
@@ -754,6 +772,23 @@ PAGE = """
       <a href="{{ lidarr_urls.get(artist.name, lidarr_web_url) }}" target="_blank">Abrir en Lidarr &rarr;</a>
     {% endif %}
   </div>
+  {% if artist.lidarr_only %}
+  <details class="lidarr-only">
+    <summary>Albumes en Lidarr sin vincular a ninguna carpeta ({{ artist.lidarr_only|length }})</summary>
+    <table>
+      <colgroup><col style="width:34%"><col style="width:14%"><col style="width:10%"><col style="width:42%"></colgroup>
+      <tr><th>Titulo</th><th>Tipo</th><th>Año</th><th>MBID</th></tr>
+      {% for a in artist.lidarr_only %}
+      <tr>
+        <td>{{ a.title }}</td>
+        <td>{{ a.albumType }}{% if 'Live' in (a.secondaryTypes or []) %} (directo){% endif %}</td>
+        <td>{{ a.releaseDate[:4] if a.releaseDate else '?' }}</td>
+        <td><code>{{ a.foreignAlbumId }}</code> <a href="{{ lidarr_web_url }}/album/{{ a.foreignAlbumId }}" target="_blank">abrir</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </details>
+  {% endif %}
   {% for group in artist.groups %}
   <h4>{{ group.title }} <small>({{ group.releases|length }})</small>
     {% if group.importable > 0 %}
@@ -809,6 +844,7 @@ PAGE = """
           <input type="hidden" name="artist" value="{{ artist.name }}">
           <input type="hidden" name="folder" value="{{ item.album }}">
           <input type="text" name="mbid_or_url" placeholder="MBID o URL de Lidarr/MusicBrainz">
+          <input type="number" name="medium" min="1" value="1" title="Numero de disco/CD (solo si el album tiene varios)">
           <button class="small ghost" type="submit">Vincular</button>
         </form>
         {% endif %}
@@ -882,12 +918,15 @@ def index():
         artist_mbid = lidarr_artist_mbid(artist) if artist_id else None
 
         groups: dict[str, list] = {}
+        matched_mbids: set[str] = set()
         for album_dir, n_files, size, mtime in info["releases"]:
             key = f"{artist}/{album_dir}"
             is_dismissed = key in dismissed
             if is_dismissed and not show_dismissed:
                 continue
             match = resolve_album(artist, album_dir, albums) if albums else None
+            if match:
+                matched_mbids.add(match.get("foreignAlbumId"))
             yt_type = None if match else match_yt_type(album_dir, yt_types)
             r = classify_release(album_dir, n_files, match, yt_type)
             r["dismissed"] = is_dismissed
@@ -912,7 +951,19 @@ def index():
         ]
         importable_total = sum(g["importable"] for g in ordered_groups)
 
-        artists.append({"name": artist, "groups": ordered_groups, "importable_total": importable_total})
+        lidarr_only = sorted(
+            (a for a in albums if a.get("foreignAlbumId") not in matched_mbids),
+            key=lambda a: a.get("releaseDate") or "",
+        )
+
+        artists.append(
+            {
+                "name": artist,
+                "groups": ordered_groups,
+                "importable_total": importable_total,
+                "lidarr_only": lidarr_only,
+            }
+        )
 
     return render_template_string(
         PAGE,
@@ -955,6 +1006,8 @@ def link_album():
     artist = request.form.get("artist", "").strip()
     folder = request.form.get("folder", "").strip()
     ref = request.form.get("mbid_or_url", "").strip()
+    medium_raw = request.form.get("medium", "1").strip()
+    medium = int(medium_raw) if medium_raw.isdigit() and int(medium_raw) > 0 else 1
     if not artist or not folder or not ref:
         return redirect(url_for("index", message="Falta artista, carpeta o el MBID/URL.", ok=0))
 
@@ -978,9 +1031,10 @@ def link_album():
         )
 
     overrides = load_overrides()
-    overrides[f"{artist}/{folder}"] = mbid
+    overrides[f"{artist}/{folder}"] = {"mbid": mbid, "medium": medium}
     save_overrides(overrides)
-    return redirect(url_for("index", message=f"'{folder}' vinculado a '{album['title']}'.", ok=1))
+    disco_msg = f" (disco {medium})" if medium != 1 else ""
+    return redirect(url_for("index", message=f"'{folder}' vinculado a '{album['title']}'{disco_msg}.", ok=1))
 
 
 @app.route("/add", methods=["POST"])
