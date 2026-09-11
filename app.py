@@ -32,6 +32,7 @@ app = Flask(__name__)
 
 SUBSCRIPTIONS_PATH = Path(os.environ.get("SUBSCRIPTIONS_PATH", "/ytdl-config/subscriptions.yaml"))
 DISMISSED_PATH = Path(os.environ.get("DISMISSED_PATH", "/ytdl-config/dismissed.json"))
+OVERRIDES_PATH = Path(os.environ.get("OVERRIDES_PATH", "/ytdl-config/overrides.json"))
 STAGING_PATH = Path(os.environ.get("STAGING_PATH", "/staging"))
 MUSIC_DIRECTORY = os.environ.get("MUSIC_DIRECTORY", "/music")  # como lo ve ytdl-sub
 
@@ -148,6 +149,29 @@ def load_dismissed() -> set[str]:
 
 def save_dismissed(items: set[str]) -> None:
     DISMISSED_PATH.write_text(json.dumps(sorted(items), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def load_overrides() -> dict[str, str]:
+    """'artista/carpeta' -> MBID de release-group vinculado a mano."""
+    if not OVERRIDES_PATH.is_file():
+        return {}
+    try:
+        return json.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def save_overrides(overrides: dict[str, str]) -> None:
+    OVERRIDES_PATH.write_text(json.dumps(overrides, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+
+
+_MBID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+
+
+def extract_mbid(text: str) -> str | None:
+    """Acepta un MBID suelto o una URL de Lidarr/MusicBrainz que lo contenga."""
+    m = _MBID_RE.search(text or "")
+    return m.group(0).lower() if m else None
 
 
 TYPE_LABELS = {"Album": "Album", "EP": "EP", "Single": "Single", "Broadcast": "Directo", "Other": "Otro"}
@@ -273,6 +297,19 @@ def match_album(folder_name: str, albums: list[dict]) -> dict | None:
         if _normalize(album["title"]) == target:
             return album
     return None
+
+
+def resolve_album(artist_name: str, folder_name: str, albums: list[dict]) -> dict | None:
+    """Como match_album, pero mirando antes un vinculo manual guardado
+    (para cuando el nombre no coincide pero sabemos que es el mismo album,
+    ej. 'Madrid Nuclear - En Directo' vs el 'Madrid nuclear' de Lidarr)."""
+    key = f"{artist_name}/{folder_name}"
+    mbid = load_overrides().get(key)
+    if mbid:
+        for album in albums:
+            if album.get("foreignAlbumId") == mbid:
+                return album
+    return match_album(folder_name, albums)
 
 
 _YT_TYPE_CACHE: dict[str, tuple[float, dict[str, str]]] = {}
@@ -411,7 +448,7 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
         return False, f"'{artist_name}' no esta anadido en Lidarr todavia."
 
     albums = lidarr_albums_for_artist(artist_id)
-    album = match_album(folder_name, albums)
+    album = resolve_album(artist_name, folder_name, albums)
     if album is None:
         return False, (
             f"No encuentro en Lidarr un album que coincida con '{folder_name}'. "
@@ -748,6 +785,14 @@ PAGE = """
         {% if r.mb_url %}
         <a class="small ghost" href="{{ r.mb_url }}" target="_blank" style="display:inline-block;padding:.2rem .6rem;border-radius:4px;background:#333;color:#eee;text-decoration:none;">Preparar en MusicBrainz</a>
         {% endif %}
+        {% if artist.name|norm in lidarr_names and r.lidarr_status == 'none' %}
+        <form method="post" action="{{ url_for('link_album') }}" style="display:inline-flex;gap:.2rem;">
+          <input type="hidden" name="artist" value="{{ artist.name }}">
+          <input type="hidden" name="folder" value="{{ item.album }}">
+          <input type="text" name="mbid_or_url" placeholder="MBID o URL de Lidarr/MusicBrainz" style="width:200px;padding:.2rem .4rem;border-radius:4px;border:1px solid #444;background:#1c1c1c;color:#eee;font-size:.8rem;">
+          <button class="small ghost" type="submit">Vincular</button>
+        </form>
+        {% endif %}
         <form method="post" action="{{ url_for('dismiss') }}">
           <input type="hidden" name="artist" value="{{ artist.name }}">
           <input type="hidden" name="folder" value="{{ item.album }}">
@@ -822,7 +867,7 @@ def index():
             is_dismissed = key in dismissed
             if is_dismissed and not show_dismissed:
                 continue
-            match = match_album(album_dir, albums) if albums else None
+            match = resolve_album(artist, album_dir, albums) if albums else None
             yt_type = None if match else match_yt_type(album_dir, yt_types)
             r = classify_release(album_dir, n_files, match, yt_type)
             r["dismissed"] = is_dismissed
@@ -883,6 +928,39 @@ def dismiss():
     save_dismissed(dismissed)
     show = "1" if request.form.get("show_dismissed") == "1" else "0"
     return redirect(url_for("index", message=msg, ok=1, show_dismissed=show))
+
+
+@app.route("/link_album", methods=["POST"])
+def link_album():
+    artist = request.form.get("artist", "").strip()
+    folder = request.form.get("folder", "").strip()
+    ref = request.form.get("mbid_or_url", "").strip()
+    if not artist or not folder or not ref:
+        return redirect(url_for("index", message="Falta artista, carpeta o el MBID/URL.", ok=0))
+
+    mbid = extract_mbid(ref)
+    if not mbid:
+        return redirect(url_for("index", message=f"No encuentro un MBID valido en '{ref}'.", ok=0))
+
+    artist_id = lidarr_artist_id(artist)
+    if artist_id is None:
+        return redirect(url_for("index", message=f"'{artist}' no esta anadido en Lidarr todavia.", ok=0))
+
+    albums = lidarr_albums_for_artist(artist_id)
+    album = next((a for a in albums if a.get("foreignAlbumId") == mbid), None)
+    if album is None:
+        return redirect(
+            url_for(
+                "index",
+                message=f"Ese MBID no corresponde a ningun album de '{artist}' en Lidarr (revisa que sea el artista correcto).",
+                ok=0,
+            )
+        )
+
+    overrides = load_overrides()
+    overrides[f"{artist}/{folder}"] = mbid
+    save_overrides(overrides)
+    return redirect(url_for("index", message=f"'{folder}' vinculado a '{album['title']}'.", ok=1))
 
 
 @app.route("/add", methods=["POST"])
