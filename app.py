@@ -22,6 +22,7 @@ import re
 import time
 import unicodedata
 from pathlib import Path
+from urllib.parse import urlencode
 
 import requests
 import yaml
@@ -82,8 +83,23 @@ def list_artists() -> list[tuple[str, str, str]]:
 
 
 def add_artist(name: str, url: str, category: str) -> None:
+    """Anade una URL a un artista. Si el artista ya existe (en cualquier
+    categoria) con otra URL, la agrega a una lista en vez de sobreescribirla
+    -- ytdl-sub acepta una lista de URLs por artista y las descarga todas
+    bajo la misma carpeta."""
     data = load_subscriptions()
     releases = data.setdefault("YouTube Releases", {})
+
+    for artists in releases.values():
+        if name in (artists or {}):
+            existing = artists[name]
+            urls = list(existing) if isinstance(existing, list) else [existing]
+            if url not in urls:
+                urls.append(url)
+            artists[name] = urls
+            save_subscriptions(data)
+            return
+
     cat_key = f"= {category}"
     releases.setdefault(cat_key, {})
     releases[cat_key][name] = url
@@ -93,6 +109,9 @@ def add_artist(name: str, url: str, category: str) -> None:
 # --------------------------------------------------------------------------
 # staging progress
 # --------------------------------------------------------------------------
+
+
+AUDIO_EXTENSIONS = {".opus", ".m4a", ".mp3", ".flac", ".ogg", ".wav", ".aac", ".webm"}
 
 
 def scan_staging() -> dict[str, dict]:
@@ -108,9 +127,11 @@ def scan_staging() -> dict[str, dict]:
         for album_dir in sorted(artist_dir.iterdir()):
             if not album_dir.is_dir():
                 continue
-            files = [f for f in album_dir.iterdir() if f.is_file()]
+            files = [f for f in album_dir.iterdir() if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS]
+            if not files:
+                continue
             size = sum(f.stat().st_size for f in files)
-            mtime = max((f.stat().st_mtime for f in files), default=album_dir.stat().st_mtime)
+            mtime = max(f.stat().st_mtime for f in files)
             releases.append((album_dir.name, len(files), size, mtime))
             total_size += size
         result[artist_dir.name] = {"releases": releases, "total_size": total_size}
@@ -304,6 +325,79 @@ def match_yt_type(folder_name: str, yt_types: dict[str, str]) -> str | None:
     return yt_types.get(target)
 
 
+_TRACK_NOISE_SUFFIXES = re.compile(
+    r"\s*\((?:Audio|Audio Oficial|Lyric Video|Official Video|Official Music Video|"
+    r"Video Oficial|Video Lyric|Visualizer|Official Audio)\)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _clean_track_title(filename: str, artist_name: str) -> tuple[int | None, str]:
+    """'01 - Leiva - Godzilla ft. X (Audio).opus' -> (1, 'Godzilla ft. X')."""
+    stem = Path(filename).stem
+    m = re.match(r"^(\d{1,3})\s*-\s*(.+)$", stem)
+    num, title = (int(m.group(1)), m.group(2)) if m else (None, stem)
+    prefix = re.match(rf"^{re.escape(artist_name)}\s*-\s*", title, re.IGNORECASE)
+    if prefix:
+        title = title[prefix.end() :]
+    title = _TRACK_NOISE_SUFFIXES.sub("", title).strip()
+    return num, title
+
+
+def _track_length(path: Path) -> str | None:
+    try:
+        from mutagen import File as MutagenFile
+
+        audio = MutagenFile(path)
+        if audio is not None and audio.info and audio.info.length:
+            total_seconds = int(audio.info.length)
+            return f"{total_seconds // 60}:{total_seconds % 60:02d}"
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def build_musicbrainz_seed_url(
+    artist_name: str, folder_name: str, folder_path: Path, release_type: str, artist_mbid: str | None
+) -> str:
+    """URL que abre el formulario 'Add Release' de MusicBrainz ya relleno.
+
+    No envia nada: el usuario revisa y confirma el alta el mismo, con su
+    propia cuenta. Ver https://musicbrainz.org/doc/Development/Release_Editor_Seeding
+    """
+    title = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
+    year_match = re.match(r"^\[(\d{4})\]", folder_name)
+
+    params: dict[str, str] = {
+        "name": title,
+        "type": TYPE_LABELS.get(release_type, release_type),
+        "mediums.0.format": "Digital Media",
+        "artist_credit.names.0.name": artist_name,
+    }
+    if artist_mbid:
+        params["artist_credit.names.0.mbid"] = artist_mbid
+    if year_match:
+        params["events.0.date.year"] = year_match.group(1)
+
+    files = (
+        sorted(f for f in folder_path.iterdir() if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS)
+        if folder_path.is_dir()
+        else []
+    )
+    for i, f in enumerate(files):
+        _, clean_title = _clean_track_title(f.name, artist_name)
+        params[f"mediums.0.track.{i}.name"] = clean_title
+        length = _track_length(f)
+        if length:
+            params[f"mediums.0.track.{i}.length"] = length
+
+    params["edit_note"] = "Datos obtenidos de YouTube Music; revisar antes de confirmar."
+
+    # MusicBrainz espera indices como "._0_." en vez de ".0."
+    seed_params = {re.sub(r"\.(\d+)\.", r"._\1_.", key): value for key, value in params.items()}
+    return "https://musicbrainz.org/release/add?" + urlencode(seed_params)
+
+
 def monitored_release_id(album: dict) -> int | None:
     for release in album.get("releases", []):
         if release.get("monitored"):
@@ -466,6 +560,18 @@ def lidarr_artist_url(name: str) -> str | None:
     for a in artists:
         if _normalize(a["artistName"]) == target:
             return f"{LIDARR_WEB_URL}/artist/{a.get('foreignArtistId', a['id'])}"
+    return None
+
+
+def lidarr_artist_mbid(name: str) -> str | None:
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException:
+        return None
+    target = _normalize(name)
+    for a in artists:
+        if _normalize(a["artistName"]) == target:
+            return a.get("foreignArtistId")
     return None
 
 
@@ -640,6 +746,9 @@ PAGE = """
           <button class="small" type="submit">Importar</button>
         </form>
         {% endif %}
+        {% if r.mb_url %}
+        <a class="small ghost" href="{{ r.mb_url }}" target="_blank" style="display:inline-block;padding:.2rem .6rem;border-radius:4px;background:#333;color:#eee;text-decoration:none;">Preparar en MusicBrainz</a>
+        {% endif %}
         <form method="post" action="{{ url_for('dismiss') }}">
           <input type="hidden" name="artist" value="{{ artist.name }}">
           <input type="hidden" name="folder" value="{{ item.album }}">
@@ -706,6 +815,7 @@ def index():
         artist_id = lidarr_artist_id(artist) if _normalize(artist) in lidarr_names else None
         albums = lidarr_albums_for_artist(artist_id) if artist_id else []
         yt_types = yt_music_release_types(artist)
+        artist_mbid = lidarr_artist_mbid(artist) if artist_id else None
 
         groups: dict[str, list] = {}
         for album_dir, n_files, size, mtime in info["releases"]:
@@ -717,6 +827,11 @@ def index():
             yt_type = None if match else match_yt_type(album_dir, yt_types)
             r = classify_release(album_dir, n_files, match, yt_type)
             r["dismissed"] = is_dismissed
+            if r["lidarr_status"] == "none":
+                release_type = {"album": "Album", "ep": "EP", "single": "Single"}.get(r["type_class"], "Album")
+                r["mb_url"] = build_musicbrainz_seed_url(
+                    artist, album_dir, STAGING_PATH / artist / album_dir, release_type, artist_mbid
+                )
             groups.setdefault(r["type_class"], []).append(
                 {"album": album_dir, "n_files": n_files, "size": size, "mtime": mtime, "r": r}
             )
