@@ -1,0 +1,829 @@
+#!/usr/bin/env python3
+"""Panel web: anadir canales de YouTube Music a ytdl-sub y ver el progreso,
+sin tocar SSH ni YAML a mano.
+
+No descarga nada por si mismo: escribe en subscriptions.yaml (montado
+compartido con el contenedor ytdl-sub) y deja que su propio cron lo recoja.
+Tampoco intenta emparejar pistas automaticamente en Lidarr -- su matcher
+falla con titulos "sucios" de YouTube (repite el artista, "(Lyric Video)",
+etc.), asi que ese ultimo paso lo hace una persona en la UI de Lidarr,
+para lo cual este panel da el enlace y la ruta ya calculados.
+
+Lo unico que SI automatiza contra Lidarr es anadir el artista (accion segura:
+solo registra la entidad, no importa audio a ciegas).
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import time
+import unicodedata
+from pathlib import Path
+
+import requests
+import yaml
+from flask import Flask, redirect, render_template_string, request, url_for
+
+app = Flask(__name__)
+
+SUBSCRIPTIONS_PATH = Path(os.environ.get("SUBSCRIPTIONS_PATH", "/ytdl-config/subscriptions.yaml"))
+DISMISSED_PATH = Path(os.environ.get("DISMISSED_PATH", "/ytdl-config/dismissed.json"))
+STAGING_PATH = Path(os.environ.get("STAGING_PATH", "/staging"))
+MUSIC_DIRECTORY = os.environ.get("MUSIC_DIRECTORY", "/music")  # como lo ve ytdl-sub
+
+LIDARR_URL = os.environ.get("LIDARR_URL", "http://lidarr:8686").rstrip("/")
+LIDARR_API_KEY = os.environ.get("LIDARR_API_KEY", "")
+LIDARR_WEB_URL = os.environ.get("LIDARR_WEB_URL", "http://192.168.1.136:8686").rstrip("/")
+LIDARR_QUALITY_PROFILE_ID = int(os.environ.get("LIDARR_QUALITY_PROFILE_ID", "1"))
+LIDARR_ROOT_FOLDER_ID = int(os.environ.get("LIDARR_ROOT_FOLDER_ID", "1"))
+LIDARR_STAGING_PATH = os.environ.get("LIDARR_STAGING_PATH", "/media/youtube-music")
+
+YTDL_SUB_CONTAINER = os.environ.get("YTDL_SUB_CONTAINER", "ytdl-sub")
+YTDL_SUB_RUN_USER = os.environ.get("YTDL_SUB_RUN_USER", "568:568")
+
+DEFAULT_CATEGORY = "Rock Espanol"
+
+
+# --------------------------------------------------------------------------
+# subscriptions.yaml
+# --------------------------------------------------------------------------
+
+
+def load_subscriptions() -> dict:
+    if not SUBSCRIPTIONS_PATH.is_file():
+        return {"__preset__": {"overrides": {"music_directory": MUSIC_DIRECTORY}}, "YouTube Releases": {}}
+    with SUBSCRIPTIONS_PATH.open(encoding="utf-8") as fh:
+        data = yaml.safe_load(fh) or {}
+    data.setdefault("__preset__", {"overrides": {"music_directory": MUSIC_DIRECTORY}})
+    data.setdefault("YouTube Releases", {})
+    return data
+
+
+def save_subscriptions(data: dict) -> None:
+    tmp = SUBSCRIPTIONS_PATH.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        yaml.safe_dump(data, fh, allow_unicode=True, sort_keys=False, default_flow_style=False)
+    tmp.replace(SUBSCRIPTIONS_PATH)
+
+
+def list_artists() -> list[tuple[str, str, str]]:
+    """Devuelve [(categoria, artista, url), ...] de todas las categorias."""
+    data = load_subscriptions()
+    releases = data.get("YouTube Releases", {}) or {}
+    out = []
+    for category, artists in releases.items():
+        cat_label = category[2:] if category.startswith("= ") else category
+        for name, url in (artists or {}).items():
+            out.append((cat_label, name, url))
+    return out
+
+
+def add_artist(name: str, url: str, category: str) -> None:
+    data = load_subscriptions()
+    releases = data.setdefault("YouTube Releases", {})
+    cat_key = f"= {category}"
+    releases.setdefault(cat_key, {})
+    releases[cat_key][name] = url
+    save_subscriptions(data)
+
+
+# --------------------------------------------------------------------------
+# staging progress
+# --------------------------------------------------------------------------
+
+
+def scan_staging() -> dict[str, dict]:
+    """artist -> {"releases": [(album, n_files, size_bytes, mtime)], "total_size": int}"""
+    result: dict[str, dict] = {}
+    if not STAGING_PATH.is_dir():
+        return result
+    for artist_dir in sorted(STAGING_PATH.iterdir()):
+        if not artist_dir.is_dir():
+            continue
+        releases = []
+        total_size = 0
+        for album_dir in sorted(artist_dir.iterdir()):
+            if not album_dir.is_dir():
+                continue
+            files = [f for f in album_dir.iterdir() if f.is_file()]
+            size = sum(f.stat().st_size for f in files)
+            mtime = max((f.stat().st_mtime for f in files), default=album_dir.stat().st_mtime)
+            releases.append((album_dir.name, len(files), size, mtime))
+            total_size += size
+        result[artist_dir.name] = {"releases": releases, "total_size": total_size}
+    return result
+
+
+def load_dismissed() -> set[str]:
+    if not DISMISSED_PATH.is_file():
+        return set()
+    try:
+        return set(json.loads(DISMISSED_PATH.read_text(encoding="utf-8")))
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def save_dismissed(items: set[str]) -> None:
+    DISMISSED_PATH.write_text(json.dumps(sorted(items), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+TYPE_LABELS = {"Album": "Album", "EP": "EP", "Single": "Single", "Broadcast": "Directo", "Other": "Otro"}
+GROUP_ORDER = ["album", "ep", "single", "broadcast", "other"]
+GROUP_TITLES = {"album": "Albumes", "ep": "EPs", "single": "Singles", "broadcast": "Directos", "other": "Otros"}
+
+
+def classify_release(
+    folder_name: str, n_files: int, lidarr_album: dict | None, yt_type: str | None = None
+) -> dict:
+    """Devuelve info de tipo + estado de una carpeta.
+
+    Orden de confianza: album de Lidarr (real) > tipo real de YouTube Music
+    (via ytmusicapi) > adivinado por numero de archivos (ultimo recurso).
+    """
+    if lidarr_album is not None:
+        label = TYPE_LABELS.get(lidarr_album.get("albumType", "Album"), lidarr_album.get("albumType", "Album"))
+        if "Live" in (lidarr_album.get("secondaryTypes") or []):
+            label += " (directo)"
+        percent = lidarr_album["statistics"].get("percentOfTracks", 0)
+        if percent >= 100:
+            status = "imported"
+        elif lidarr_album["statistics"]["trackFileCount"] > 0:
+            status = "partial"
+        else:
+            status = "pending"
+        return {
+            "type_label": label,
+            "type_class": lidarr_album.get("albumType", "other").lower(),
+            "estimated": False,
+            "lidarr_status": status,
+            "lidarr_percent": percent,
+            "lidarr_title": lidarr_album["title"],
+        }
+    if yt_type:
+        return {
+            "type_label": TYPE_LABELS.get(yt_type, yt_type),
+            "type_class": yt_type.lower(),
+            "estimated": False,
+            "lidarr_status": "none",
+            "lidarr_percent": None,
+            "lidarr_title": None,
+        }
+    if n_files >= 5:
+        label, cls = "Album?", "album"
+    elif n_files >= 2:
+        label, cls = "EP?", "ep"
+    else:
+        label, cls = "Single?", "single"
+    return {
+        "type_label": label,
+        "type_class": cls,
+        "estimated": True,
+        "lidarr_status": "none",
+        "lidarr_percent": None,
+        "lidarr_title": None,
+    }
+
+
+# --------------------------------------------------------------------------
+# Forzar ytdl-sub (via docker socket)
+# --------------------------------------------------------------------------
+
+
+def force_run_ytdl_sub() -> tuple[bool, str]:
+    try:
+        import docker
+    except ImportError:
+        return False, "Falta el paquete 'docker' en el panel (rebuild de la imagen pendiente)."
+    try:
+        client = docker.from_env()
+        container = client.containers.get(YTDL_SUB_CONTAINER)
+        container.exec_run(
+            cmd=["sh", "-c", "cd /config && ytdl-sub sub >> /config/.cron.log 2>&1"],
+            user=YTDL_SUB_RUN_USER,
+            detach=True,
+        )
+        return True, "Descarga lanzada en segundo plano. Tardara unos minutos en aparecer aqui."
+    except Exception as exc:  # noqa: BLE001
+        return False, f"No se pudo lanzar ytdl-sub: {exc}"
+
+
+# --------------------------------------------------------------------------
+# Lidarr
+# --------------------------------------------------------------------------
+
+
+def _normalize(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+    return text
+
+
+def lidarr_artist_id(name: str) -> int | None:
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException:
+        return None
+    target = _normalize(name)
+    for a in artists:
+        if _normalize(a["artistName"]) == target:
+            return a["id"]
+    return None
+
+
+def lidarr_albums_for_artist(artist_id: int) -> list[dict]:
+    try:
+        return lidarr_get("/album", artistId=artist_id)
+    except requests.RequestException:
+        return []
+
+
+def match_album(folder_name: str, albums: list[dict]) -> dict | None:
+    """folder_name viene como '[2019] Nuclear'."""
+    title = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
+    target = _normalize(title)
+    for album in albums:
+        if _normalize(album["title"]) == target:
+            return album
+    for album in albums:
+        norm_album = _normalize(album["title"])
+        if norm_album and (norm_album in target or target in norm_album):
+            return album
+    return None
+
+
+_YT_TYPE_CACHE: dict[str, tuple[float, dict[str, str]]] = {}
+_YT_TYPE_TTL = 3600
+
+
+def yt_music_release_types(artist_name: str) -> dict[str, str]:
+    """titulo normalizado -> 'Album'/'Single'/'EP' segun la propia YouTube Music (via ytmusicapi).
+
+    Independiente de Lidarr/MusicBrainz: sirve para clasificar bien lo que
+    Lidarr aun no tiene catalogado, en vez de adivinar por numero de archivos.
+    """
+    cached = _YT_TYPE_CACHE.get(artist_name)
+    if cached and time.time() - cached[0] < _YT_TYPE_TTL:
+        return cached[1]
+
+    types: dict[str, str] = {}
+    try:
+        from ytmusicapi import YTMusic
+
+        yt = YTMusic()
+        results = yt.search(artist_name, filter="artists")
+        if results:
+            artist = yt.get_artist(results[0]["browseId"])
+
+            def _shelf_items(shelf: dict) -> list[dict]:
+                if shelf.get("params"):
+                    try:
+                        return yt.get_artist_albums(shelf["browseId"], shelf["params"])
+                    except Exception:  # noqa: BLE001
+                        return shelf.get("results", [])
+                return shelf.get("results", [])
+
+            for item in _shelf_items(artist.get("singles", {})):
+                types[_normalize(item["title"])] = item.get("type") or "Single"
+            for item in _shelf_items(artist.get("albums", {})):
+                types[_normalize(item["title"])] = "Album"
+    except Exception:  # noqa: BLE001
+        pass
+
+    _YT_TYPE_CACHE[artist_name] = (time.time(), types)
+    return types
+
+
+def match_yt_type(folder_name: str, yt_types: dict[str, str]) -> str | None:
+    title = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
+    target = _normalize(title)
+    if target in yt_types:
+        return yt_types[target]
+    for norm_title, t in yt_types.items():
+        if norm_title and (norm_title in target or target in norm_title):
+            return t
+    return None
+
+
+def monitored_release_id(album: dict) -> int | None:
+    for release in album.get("releases", []):
+        if release.get("monitored"):
+            return release["id"]
+    releases = album.get("releases", [])
+    return releases[0]["id"] if releases else None
+
+
+def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple[bool, str]:
+    artist_id = lidarr_artist_id(artist_name)
+    if artist_id is None:
+        return False, f"'{artist_name}' no esta anadido en Lidarr todavia."
+
+    albums = lidarr_albums_for_artist(artist_id)
+    album = match_album(folder_name, albums)
+    if album is None:
+        return False, (
+            f"No encuentro en Lidarr un album que coincida con '{folder_name}'. "
+            "Puede que MusicBrainz no lo tenga catalogado para este artista: usa Importacion Manual en Lidarr."
+        )
+
+    release_id = monitored_release_id(album)
+    if release_id is None:
+        return False, f"El album '{album['title']}' no tiene ninguna edicion (release) en Lidarr."
+
+    try:
+        tracks = lidarr_get("/track", albumReleaseId=release_id)
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo pistas de Lidarr: {exc}"
+    track_by_num = {int(t["trackNumber"]): t["id"] for t in tracks if str(t.get("trackNumber", "")).isdigit()}
+
+    folder_path = f"{LIDARR_STAGING_PATH}/{artist_name}/{folder_name}"
+    try:
+        candidates = lidarr_get("/manualimport", folder=folder_path, filterExistingFiles="false")
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo la carpeta en Lidarr: {exc}"
+
+    files = []
+    skipped = []
+    for c in candidates:
+        fname = c["path"].rsplit("/", 1)[-1]
+        m = re.match(r"^(\d{1,3})\s*-\s*", fname)
+        num = int(m.group(1)) if m else None
+        if num is None or num not in track_by_num:
+            skipped.append(fname)
+            continue
+        files.append(
+            {
+                "path": c["path"],
+                "artistId": artist_id,
+                "albumId": album["id"],
+                "albumReleaseId": release_id,
+                "trackIds": [track_by_num[num]],
+                "quality": c["quality"],
+                "disableReleaseSwitching": False,
+            }
+        )
+
+    if not files:
+        return False, (
+            f"No pude emparejar ningun archivo de '{folder_name}' con pistas de '{album['title']}' "
+            "(revisa que los nombres empiecen por el numero de pista, ej. '01 - Titulo.opus')."
+        )
+
+    status, resp = lidarr_post("/command", {"name": "ManualImport", "files": files, "importMode": "move"})
+    if status not in (200, 201):
+        return False, f"Lidarr rechazo la importacion ({status}): {str(resp)[:200]}"
+
+    cmd_id = (resp or {}).get("id")
+    result_msg = f"Importacion lanzada para {len(files)} pista(s) de '{album['title']}'"
+    if skipped:
+        result_msg += f" ({len(skipped)} archivo(s) sin numero de pista reconocible, omitidos)"
+    if cmd_id and wait:
+        for _ in range(10):
+            time.sleep(2)
+            try:
+                cmd = lidarr_get(f"/command/{cmd_id}")
+            except requests.RequestException:
+                break
+            if cmd.get("status") == "completed":
+                result_msg = f"{cmd.get('message', result_msg)} ({album['title']})"
+                break
+    return True, result_msg
+
+
+def import_bulk(artist_name: str, type_class: str | None) -> tuple[bool, str]:
+    """Importa todos los lanzamientos pendientes/parciales de un artista, opcionalmente filtrando por tipo."""
+    artist_id = lidarr_artist_id(artist_name)
+    if artist_id is None:
+        return False, f"'{artist_name}' no esta anadido en Lidarr todavia."
+
+    albums = lidarr_albums_for_artist(artist_id)
+    artist_dir = STAGING_PATH / artist_name
+    if not artist_dir.is_dir():
+        return False, f"No hay carpeta de descargas para '{artist_name}'."
+
+    dismissed = load_dismissed()
+    targets = []
+    for album_dir in sorted(artist_dir.iterdir()):
+        if not album_dir.is_dir():
+            continue
+        if f"{artist_name}/{album_dir.name}" in dismissed:
+            continue
+        n_files = len([f for f in album_dir.iterdir() if f.is_file()])
+        match = match_album(album_dir.name, albums)
+        r = classify_release(album_dir.name, n_files, match)
+        if r["lidarr_status"] not in ("pending", "partial"):
+            continue
+        if type_class and r["type_class"] != type_class:
+            continue
+        targets.append(album_dir.name)
+
+    if not targets:
+        return True, f"Nada pendiente de importar para {artist_name}."
+
+    ok_count = 0
+    fail_msgs = []
+    for folder in targets:
+        ok, msg = import_album(artist_name, folder, wait=False)
+        if ok:
+            ok_count += 1
+        else:
+            fail_msgs.append(f"{folder}: {msg}")
+
+    summary = f"Lanzada importacion de {ok_count}/{len(targets)} lanzamiento(s) de {artist_name}."
+    if fail_msgs:
+        shown = "; ".join(fail_msgs[:3])
+        summary += f" Fallos: {shown}"
+        if len(fail_msgs) > 3:
+            summary += f" (+{len(fail_msgs) - 3} mas)"
+    return ok_count > 0, summary
+
+
+def lidarr_get(path: str, **params):
+    r = requests.get(f"{LIDARR_URL}/api/v1{path}", headers={"X-Api-Key": LIDARR_API_KEY}, params=params, timeout=15)
+    r.raise_for_status()
+    return r.json()
+
+
+def lidarr_post(path: str, body: dict):
+    r = requests.post(f"{LIDARR_URL}/api/v1{path}", headers={"X-Api-Key": LIDARR_API_KEY}, json=body, timeout=20)
+    return r.status_code, (r.json() if r.content else None)
+
+
+def lidarr_artist_names() -> set[str]:
+    """Nombres normalizados (sin acentos) de los artistas ya anadidos en Lidarr."""
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException:
+        return set()
+    return {_normalize(a["artistName"]) for a in artists}
+
+
+def lidarr_artist_url(name: str) -> str | None:
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException:
+        return None
+    target = _normalize(name)
+    for a in artists:
+        if _normalize(a["artistName"]) == target:
+            return f"{LIDARR_WEB_URL}/artist/{a.get('foreignArtistId', a['id'])}"
+    return None
+
+
+def add_artist_to_lidarr(name: str) -> tuple[bool, str]:
+    try:
+        results = lidarr_get("/artist/lookup", term=name)
+    except requests.RequestException as exc:
+        return False, f"Fallo buscando en Lidarr: {exc}"
+    if not results:
+        return False, "Lidarr no encontro ningun artista con ese nombre en MusicBrainz."
+    best = results[0]
+    payload = {
+        **best,
+        "qualityProfileId": LIDARR_QUALITY_PROFILE_ID,
+        "metadataProfileId": best.get("metadataProfileId", 1),
+        "rootFolderPath": "/media/music",
+        "monitored": True,
+        "monitorNewItems": "none",
+        "addOptions": {"monitor": "all", "searchForMissingAlbums": False},
+    }
+    status, resp = lidarr_post("/artist", payload)
+    if status in (200, 201):
+        return True, f"Anadido: {best['artistName']}"
+    return False, f"Lidarr devolvio {status}: {str(resp)[:200]}"
+
+
+# --------------------------------------------------------------------------
+# UI
+# --------------------------------------------------------------------------
+
+PAGE = """
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="20">
+<title>YouTube -&gt; Lidarr</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #111; color: #eee; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #444; padding-bottom: .3rem; }
+  h4 { font-size: .95rem; margin: 1.2rem 0 .3rem; color: #ccc; }
+  h4 small { font-weight: normal; color: #777; }
+  form.add { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0 2rem; }
+  form.add input { padding: .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; }
+  form.add input[name=name] { width: 160px; }
+  form.add input[name=url] { flex: 1; min-width: 260px; }
+  form.add input[name=category] { width: 140px; }
+  button { padding: .4rem .9rem; border-radius: 4px; border: none; background: #2d6cdf; color: white; cursor: pointer; }
+  button.small { padding: .2rem .6rem; font-size: .85rem; }
+  .artist { border: 1px solid #333; border-radius: 6px; padding: .8rem 1rem; margin-bottom: 1rem; }
+  .artist h3 { margin: 0 0 .4rem; }
+  .badge { font-size: .75rem; padding: .1rem .5rem; border-radius: 10px; margin-left: .5rem; white-space: nowrap; }
+  .badge.ok { background: #1e5c2a; }
+  .badge.warn { background: #5c4a1e; }
+  .badge.type-album { background: #1e3f5c; color: #cfe6ff; }
+  .badge.type-ep { background: #4a1e5c; color: #ecd6ff; }
+  .badge.type-single { background: #3a3a3a; color: #ccc; }
+  .badge.type-broadcast, .badge.type-other { background: #5c3a1e; color: #ffd9b3; }
+  .badge.estimated { opacity: .65; font-style: italic; }
+  .badge.status-imported { background: #1e5c2a; color: #cfe }
+  .badge.status-pending { background: #5c4a1e; color: #ffe9b3; }
+  .badge.status-none { background: #3a3a3a; color: #999; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  td, th { text-align: left; padding: .2rem .4rem; border-bottom: 1px solid #2a2a2a; }
+  tr.dismissed { opacity: .45; }
+  code { background: #1c1c1c; padding: .1rem .3rem; border-radius: 3px; }
+  .path-row { display: flex; align-items: center; gap: .5rem; }
+  .msg { padding: .6rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+  .msg.ok { background: #1e5c2a; }
+  .msg.err { background: #6b1e1e; }
+  a { color: #7ba9ff; }
+  small { color: #999; }
+  .btn-row { display: flex; gap: .3rem; }
+  button.ghost { background: #333; }
+</style>
+</head>
+<body>
+<h1>YouTube Music -&gt; Lidarr</h1>
+<small>Se recarga solo cada 20s. El cron de ytdl-sub corre a diario, pero puedes forzarlo aqui.</small>
+
+{% if message %}
+<div class="msg {{ 'ok' if ok else 'err' }}">{{ message }}</div>
+{% endif %}
+
+<form method="post" action="{{ url_for('force_run') }}">
+  <button type="submit">Forzar descarga de ytdl-sub ahora</button>
+</form>
+
+<h2>Anadir canal nuevo</h2>
+<form class="add" method="post" action="{{ url_for('add') }}">
+  <input name="name" placeholder="Nombre del artista" required>
+  <input name="url" placeholder="https://music.youtube.com/@canal/releases" required>
+  <input name="category" placeholder="Categoria" value="{{ default_category }}">
+  <button type="submit">Anadir a subscriptions.yaml</button>
+</form>
+
+<h2>Progreso</h2>
+<p>
+  {% if show_dismissed %}
+    <a href="{{ url_for('index') }}">Ocultar descartados</a>
+  {% else %}
+    <a href="{{ url_for('index', show_dismissed=1) }}">Ver descartados ({{ dismissed_count }})</a>
+  {% endif %}
+</p>
+{% for artist in artists %}
+<div class="artist">
+  <h3>{{ artist.name }}
+    {% if artist.name|norm in lidarr_names %}
+      <span class="badge ok">En Lidarr</span>
+    {% else %}
+      <span class="badge warn">No esta en Lidarr</span>
+      <form style="display:inline" method="post" action="{{ url_for('add_to_lidarr') }}">
+        <input type="hidden" name="name" value="{{ artist.name }}">
+        <button class="small" type="submit">Anadir a Lidarr</button>
+      </form>
+    {% endif %}
+    {% if artist.importable_total > 0 %}
+    <form style="display:inline" method="post" action="{{ url_for('import_now_bulk') }}">
+      <input type="hidden" name="artist" value="{{ artist.name }}">
+      <button class="small" type="submit">Importar todo ({{ artist.importable_total }})</button>
+    </form>
+    {% endif %}
+  </h3>
+  <div class="path-row">
+    <small>Ruta para Importacion Manual en Lidarr:</small>
+    <code>{{ lidarr_staging_path }}/{{ artist.name }}</code>
+    {% if artist.name|norm in lidarr_names %}
+      <a href="{{ lidarr_urls.get(artist.name, lidarr_web_url) }}" target="_blank">Abrir en Lidarr &rarr;</a>
+    {% endif %}
+  </div>
+  {% for group in artist.groups %}
+  <h4>{{ group.title }} <small>({{ group.releases|length }})</small>
+    {% if group.importable > 0 %}
+    <form style="display:inline" method="post" action="{{ url_for('import_now_bulk') }}">
+      <input type="hidden" name="artist" value="{{ artist.name }}">
+      <input type="hidden" name="type_class" value="{{ group.key }}">
+      <button class="small" type="submit">Importar todo ({{ group.importable }})</button>
+    </form>
+    {% endif %}
+  </h4>
+  <table>
+    <tr><th>Lanzamiento</th><th>En Lidarr</th><th>Pistas</th><th>Tamano</th><th>Actualizado</th><th></th></tr>
+    {% for item in group.releases %}
+    {% set r = item.r %}
+    <tr{% if r.dismissed %} class="dismissed"{% endif %}>
+      <td>
+        {{ item.album }}
+        {% if r.estimated %}<span class="badge type-{{ r.type_class }} estimated">{{ r.type_label }}</span>{% endif %}
+        {% if r.lidarr_title %} <small>(Lidarr: {{ r.lidarr_title }})</small>{% endif %}
+      </td>
+      <td>
+        {% if r.lidarr_status == 'imported' %}
+          <span class="badge status-imported">Importado</span>
+        {% elif r.lidarr_status == 'partial' %}
+          <span class="badge status-pending">Parcial ({{ r.lidarr_percent|round|int }}%)</span>
+        {% elif r.lidarr_status == 'pending' %}
+          <span class="badge status-pending">Pendiente</span>
+        {% else %}
+          <span class="badge status-none">No encontrado</span>
+        {% endif %}
+      </td>
+      <td>{{ item.n_files }}</td>
+      <td>{{ '%.1f'|format(item.size / 1048576) }} MB</td>
+      <td>{{ item.mtime|timeago }}</td>
+      <td>
+        <div class="btn-row">
+        {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
+        <form method="post" action="{{ url_for('import_now') }}">
+          <input type="hidden" name="artist" value="{{ artist.name }}">
+          <input type="hidden" name="folder" value="{{ item.album }}">
+          <button class="small" type="submit">Importar</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('dismiss') }}">
+          <input type="hidden" name="artist" value="{{ artist.name }}">
+          <input type="hidden" name="folder" value="{{ item.album }}">
+          <input type="hidden" name="show_dismissed" value="{{ '1' if show_dismissed else '0' }}">
+          {% if r.dismissed %}
+            <input type="hidden" name="action" value="restore">
+            <button class="small ghost" type="submit">Restaurar</button>
+          {% else %}
+            <input type="hidden" name="action" value="dismiss">
+            <button class="small ghost" type="submit">Descartar</button>
+          {% endif %}
+        </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+</div>
+{% else %}
+<p><small>Aun no hay nada descargado.</small></p>
+{% endfor %}
+
+<h2>Subscripciones actuales</h2>
+<table>
+  <tr><th>Categoria</th><th>Artista</th><th>URL</th></tr>
+  {% for category, name, url in subscriptions %}
+  <tr><td>{{ category }}</td><td>{{ name }}</td><td><a href="{{ url }}" target="_blank">{{ url }}</a></td></tr>
+  {% endfor %}
+</table>
+
+</body>
+</html>
+"""
+
+
+@app.template_filter("norm")
+def norm_filter(text: str) -> str:
+    return _normalize(text)
+
+
+@app.template_filter("timeago")
+def timeago(mtime: float) -> str:
+    delta = time.time() - mtime
+    if delta < 60:
+        return "hace un momento"
+    if delta < 3600:
+        return f"hace {int(delta / 60)} min"
+    if delta < 86400:
+        return f"hace {int(delta / 3600)} h"
+    return f"hace {int(delta / 86400)} dias"
+
+
+@app.route("/")
+def index():
+    staging = scan_staging()
+    lidarr_names = lidarr_artist_names()
+    lidarr_urls = {a: lidarr_artist_url(a) for a in staging if _normalize(a) in lidarr_names}
+    dismissed = load_dismissed()
+    show_dismissed = request.args.get("show_dismissed") == "1"
+
+    artists: list[dict] = []
+    for artist, info in staging.items():
+        artist_id = lidarr_artist_id(artist) if _normalize(artist) in lidarr_names else None
+        albums = lidarr_albums_for_artist(artist_id) if artist_id else []
+        yt_types = yt_music_release_types(artist)
+
+        groups: dict[str, list] = {}
+        for album_dir, n_files, size, mtime in info["releases"]:
+            key = f"{artist}/{album_dir}"
+            is_dismissed = key in dismissed
+            if is_dismissed and not show_dismissed:
+                continue
+            match = match_album(album_dir, albums) if albums else None
+            yt_type = None if match else match_yt_type(album_dir, yt_types)
+            r = classify_release(album_dir, n_files, match, yt_type)
+            r["dismissed"] = is_dismissed
+            groups.setdefault(r["type_class"], []).append(
+                {"album": album_dir, "n_files": n_files, "size": size, "mtime": mtime, "r": r}
+            )
+
+        ordered_groups = [
+            {
+                "key": cls,
+                "title": GROUP_TITLES.get(cls, cls.title()),
+                "releases": groups[cls],
+                "importable": sum(1 for it in groups[cls] if it["r"]["lidarr_status"] in ("pending", "partial")),
+            }
+            for cls in GROUP_ORDER + sorted(set(groups) - set(GROUP_ORDER))
+            if cls in groups
+        ]
+        importable_total = sum(g["importable"] for g in ordered_groups)
+
+        artists.append({"name": artist, "groups": ordered_groups, "importable_total": importable_total})
+
+    return render_template_string(
+        PAGE,
+        artists=artists,
+        subscriptions=list_artists(),
+        lidarr_names=lidarr_names,
+        lidarr_urls=lidarr_urls,
+        lidarr_web_url=LIDARR_WEB_URL,
+        lidarr_staging_path=LIDARR_STAGING_PATH,
+        default_category=DEFAULT_CATEGORY,
+        show_dismissed=show_dismissed,
+        dismissed_count=len(dismissed),
+        message=request.args.get("message"),
+        ok=request.args.get("ok") == "1",
+    )
+
+
+@app.route("/dismiss", methods=["POST"])
+def dismiss():
+    artist = request.form.get("artist", "").strip()
+    folder = request.form.get("folder", "").strip()
+    action = request.form.get("action", "dismiss")
+    if not artist or not folder:
+        return redirect(url_for("index", message="Falta artista o carpeta.", ok=0))
+    dismissed = load_dismissed()
+    key = f"{artist}/{folder}"
+    if action == "restore":
+        dismissed.discard(key)
+        msg = f"'{folder}' restaurado a la lista."
+    else:
+        dismissed.add(key)
+        msg = f"'{folder}' descartado (sigue en disco, solo se oculta de la lista)."
+    save_dismissed(dismissed)
+    show = "1" if request.form.get("show_dismissed") == "1" else "0"
+    return redirect(url_for("index", message=msg, ok=1, show_dismissed=show))
+
+
+@app.route("/add", methods=["POST"])
+def add():
+    name = request.form.get("name", "").strip()
+    url = request.form.get("url", "").strip()
+    category = request.form.get("category", "").strip() or DEFAULT_CATEGORY
+    if not name or not url:
+        return redirect(url_for("index", message="Falta nombre o URL.", ok=0))
+    try:
+        add_artist(name, url, category)
+    except Exception as exc:  # noqa: BLE001
+        return redirect(url_for("index", message=f"Error escribiendo subscriptions.yaml: {exc}", ok=0))
+    return redirect(
+        url_for("index", message=f"Anadido '{html.escape(name)}'. Se descargara en el proximo ciclo de cron.", ok=1)
+    )
+
+
+@app.route("/lidarr/add", methods=["POST"])
+def add_to_lidarr():
+    name = request.form.get("name", "").strip()
+    if not name:
+        return redirect(url_for("index", message="Falta el nombre.", ok=0))
+    ok, msg = add_artist_to_lidarr(name)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/force-run", methods=["POST"])
+def force_run():
+    ok, msg = force_run_ytdl_sub()
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/import", methods=["POST"])
+def import_now():
+    artist = request.form.get("artist", "").strip()
+    folder = request.form.get("folder", "").strip()
+    if not artist or not folder:
+        return redirect(url_for("index", message="Falta artista o carpeta.", ok=0))
+    ok, msg = import_album(artist, folder)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/import_bulk", methods=["POST"])
+def import_now_bulk():
+    artist = request.form.get("artist", "").strip()
+    type_class = request.form.get("type_class", "").strip() or None
+    if not artist:
+        return redirect(url_for("index", message="Falta artista.", ok=0))
+    ok, msg = import_bulk(artist, type_class)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
