@@ -595,7 +595,7 @@ def fill_gaps_with_singles(artist_name: str) -> tuple[bool, str]:
     gaps = []  # (album, release_id, track)
     for al in albums:
         st = al.get("statistics") or {}
-        if not st.get("totalTrackCount") or st.get("trackFileCount", 0) >= st["totalTrackCount"]:
+        if not st.get("trackCount") or st.get("trackFileCount", 0) >= st["trackCount"]:
             continue
         release_id = monitored_release_id(al)
         if release_id is None:
@@ -980,7 +980,7 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
             else:
                 notify_telegram(
                     f"\u2705 Importado: {canonical_artist} - {album['title']} "
-                    f"({stats.get('trackFileCount', 0)}/{stats.get('totalTrackCount', 0)} pistas)"
+                    f"({stats.get('trackFileCount', 0)}/{stats.get('trackCount', 0)} pistas)"
                 )
                 # Las letras, solo de este album: son cuatro llamadas a
                 # LRCLIB y asi lo nuevo entra ya con letra, sin tener que

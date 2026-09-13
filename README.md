@@ -29,8 +29,8 @@ Cuatro contadores que dicen de un vistazo cómo va todo:
 
 | Contador | Qué significa |
 |---|---|
-| **pistas en Lidarr** | Cuántas de las pistas que Lidarr espera tienen ya fichero. Es la métrica real de "cuánta música tengo". |
-| **listas para importar** | Carpetas ya descargadas y emparejadas, a las que solo les falta pulsar Importar. |
+| **pistas en Lidarr** | Cuántas de las pistas que Lidarr espera tienen ya fichero. Se cuenta contra la **edición monitorizada** (`trackCount`), no contra `totalTrackCount`, que suma las pistas de todas las ediciones del álbum y daba por incompletos discos enteros. |
+| **listas para importar** | Carpetas con ficheros dentro, emparejadas y pendientes. Una carpeta vacía **no** cuenta: al importar, Lidarr *mueve* los ficheros fuera del staging, así que la carpeta queda vacía aunque al álbum le falten pistas. |
 | **con vínculo sugerido** | Carpetas cuyo nombre no cuadra exacto pero se parece mucho a un álbum de Lidarr. Un clic las vincula. |
 | **álbumes incompletos** | Álbumes de Lidarr (de 4+ pistas) a los que les faltan ficheros. Es la lista de "qué me queda por conseguir". |
 
@@ -209,6 +209,25 @@ se desactiva el repaso y las letras solo se piden al importar. El boton
 
 Las letras van **dentro del fichero**, no en un `.lrc` al lado: un `.lrc` se
 queda huerfano en cuanto Lidarr o la recolocacion renombran el audio.
+
+---
+
+## Por que un album sigue incompleto
+
+Si a un album le faltan pistas y su carpeta de descargas esta vacia, **no hay
+nada que importar**: lo que falta hay que descargarlo. La tarjeta lo dice
+("falta descargar" / "Sin ficheros") y el boton Importar no aparece.
+
+De los incompletos, hay dos casos bien distintos:
+
+- **Se puede intentar**: existe la playlist en YouTube Music con mas pistas de
+  las que tienes. Pega su URL en *Descargar* dentro de "Mas acciones".
+- **Limitado por la fuente**: YouTube Music no tiene ese disco, o su version
+  tiene menos pistas que la edicion de MusicBrainz. Ahi no hay nada que hacer
+  desde aqui; como mucho, **Elegir edicion** si Lidarr esta monitorizando una
+  edicion mas grande de la que existe en YouTube Music.
+
+El **Re-check de sincronia** del catalogo separa los dos casos.
 
 ---
 

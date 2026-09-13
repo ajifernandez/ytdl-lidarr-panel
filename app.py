@@ -180,7 +180,15 @@ def index():
                 "key": cls,
                 "title": GROUP_TITLES.get(cls, cls.title()),
                 "releases": groups[cls],
-                "importable": sum(1 for it in groups[cls] if it["r"]["lidarr_status"] in ("pending", "partial")),
+                # Solo cuenta como importable si la carpeta tiene ficheros:
+                # al importar, Lidarr los MUEVE fuera del staging, asi que la
+                # carpeta queda vacia aunque al album le sigan faltando pistas.
+                # Sin esta condicion salia "Importar" sobre carpetas vacias.
+                "importable": sum(
+                    1
+                    for it in groups[cls]
+                    if it["r"]["lidarr_status"] in ("pending", "partial") and it["n_files"] > 0
+                ),
             }
             for cls in GROUP_ORDER + sorted(set(groups) - set(GROUP_ORDER))
             if cls in groups
@@ -199,7 +207,10 @@ def index():
         gaps = []
         for al in albums:
             st = al.get("statistics") or {}
-            have, total = st.get("trackFileCount", 0), st.get("totalTrackCount", 0)
+            # trackCount es la edicion que Lidarr monitoriza; totalTrackCount
+            # suma las pistas de TODAS las ediciones del album, asi que daba
+            # por incompletos discos que estaban enteros (12/12 salia 12/15).
+            have, total = st.get("trackFileCount", 0), st.get("trackCount", 0)
             if total >= 4 and have < total:
                 gaps.append(
                     {
@@ -213,7 +224,9 @@ def index():
         gaps.sort(key=lambda g: (g["total"] - g["have"]), reverse=True)
 
         artist_tracks_have = sum((a.get("statistics") or {}).get("trackFileCount", 0) for a in albums)
-        artist_tracks_total = sum((a.get("statistics") or {}).get("totalTrackCount", 0) for a in albums)
+        # Igual que arriba: contamos contra la edicion monitorizada, no contra
+        # la suma de todas las ediciones del album.
+        artist_tracks_total = sum((a.get("statistics") or {}).get("trackCount", 0) for a in albums)
 
         artists.append(
             {

@@ -368,9 +368,12 @@ PAGE = """
                    onerror="this.remove()">
             {% else %}<span class="ph">&#9835;</span>{% endif %}
             <span class="corner">
-              {% if r.lidarr_status == 'imported' %}<span class="badge status-imported">Importado</span>
-              {% elif r.lidarr_status == 'partial' %}<span class="badge status-pending">{{ r.lidarr_percent|round|int }}%</span>
-              {% elif r.lidarr_status == 'pending' %}<span class="badge status-pending">Pendiente</span>
+              {% if r.lidarr_status == 'imported' %}<span class="badge status-imported">Completo</span>
+              {% elif r.lidarr_status == 'partial' %}
+                <span class="badge status-pending" title="A este album le faltan pistas en Lidarr{% if item.n_files == 0 %}; la carpeta de descargas esta vacia, asi que no hay nada que importar: lo que falta hay que descargarlo{% endif %}">{{ r.lidarr_percent|round|int }}%{% if item.n_files == 0 %} &mdash; falta descargar{% endif %}</span>
+              {% elif r.lidarr_status == 'pending' %}
+                {% if item.n_files > 0 %}<span class="badge status-pending">Listo para importar</span>
+                {% else %}<span class="badge status-none" title="La carpeta esta vacia: ya se importo (Lidarr mueve los ficheros) o aun no se ha descargado nada">Sin ficheros</span>{% endif %}
               {% else %}<span class="badge status-none">Sin vincular</span>{% endif %}
             </span>
           </div>
@@ -386,7 +389,7 @@ PAGE = """
             {% if r.lidarr_title %}<div class="card-sub"><small>Lidarr: {{ r.lidarr_title }}</small></div>{% endif %}
 
             <div class="card-actions">
-              {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
+              {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') and item.n_files > 0 %}
               <form method="post" action="{{ url_for('import_now') }}">
                 <input type="hidden" name="artist" value="{{ artist.name }}">
                 <input type="hidden" name="folder" value="{{ item.album }}">
