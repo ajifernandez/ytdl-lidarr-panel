@@ -47,6 +47,10 @@ LIBRARY_PATH = Path(os.environ.get("LIBRARY_PATH", "/library"))
 
 YTDL_SUB_CONTAINER = os.environ.get("YTDL_SUB_CONTAINER", "ytdl-sub")
 YTDL_SUB_RUN_USER = os.environ.get("YTDL_SUB_RUN_USER", "568:568")
+# Lidarr no manda notificaciones de las importaciones manuales (solo de las
+# que vienen de un cliente de descarga), asi que avisamos desde aqui.
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 DEFAULT_CATEGORY = "Rock Espanol"
 
@@ -409,6 +413,7 @@ def direct_ytdlp_download(artist: str, folder: str, url: str) -> tuple[bool, str
             user=YTDL_SUB_RUN_USER,
             detach=True,
         )
+        notify_telegram(f"\u2b07\ufe0f Descarga directa lanzada: {artist} - {folder}")
         return True, (
             f"Descarga directa lanzada para '{folder}' (bypass del archive de ytdl-sub). "
             "Puede tardar varios minutos; revisa la carpeta despues."
@@ -517,6 +522,7 @@ def repair_lidarr_link(artist_name: str, folder_name: str) -> tuple[bool, str]:
             if cmd.get("status") == "completed":
                 result_msg = f"{cmd.get('message', result_msg)} ({album['title']})"
                 break
+    notify_telegram(f"\U0001f527 Vinculo reparado: {artist_name} - {album['title']} ({len(files)} pista(s))")
     return True, result_msg
 
 
@@ -558,6 +564,20 @@ def force_redownload_folder(artist: str, folder: str) -> tuple[bool, str]:
     ok, run_msg = force_run_ytdl_sub()
     msg = f"{removed} entrada(s) del archive y {deleted_files} archivo(s) locales limpiados. {run_msg}"
     return ok, msg
+
+
+def notify_telegram(text: str) -> None:
+    """Aviso best-effort: si falla no debe romper la accion que lo dispara."""
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+            data={"chat_id": TELEGRAM_CHAT_ID, "text": text[:3500]},
+            timeout=10,
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def force_run_ytdl_sub() -> tuple[bool, str]:
@@ -1034,10 +1054,19 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
         # porque Lidarr a veces reporta 'completed' sin haber hecho nada.
         try:
             fresh = lidarr_get(f"/album/{album['id']}")
-            if fresh.get("statistics", {}).get("trackFileCount", 0) == 0:
+            stats = fresh.get("statistics", {})
+            if stats.get("trackFileCount", 0) == 0:
                 result_msg += (
                     " -- AVISO: Lidarr dijo que termino pero no hay pistas enlazadas. "
                     "Prueba con 'Reparar vinculo con Lidarr'."
+                )
+                notify_telegram(
+                    f"\u26a0\ufe0f {canonical_artist} - {album['title']}: la importacion no enlazo ninguna pista."
+                )
+            else:
+                notify_telegram(
+                    f"\u2705 Importado: {canonical_artist} - {album['title']} "
+                    f"({stats.get('trackFileCount', 0)}/{stats.get('totalTrackCount', 0)} pistas)"
                 )
         except Exception:  # noqa: BLE001
             pass
