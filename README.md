@@ -73,6 +73,7 @@ en una sola linea, en el orden del flujo real y separados por grupos:
 | 2. Vincular | **&#128279; Vincular** | Vinculacion manual pegando un MBID o una URL de Lidarr/MusicBrainz | Cuando no hay sugerencia y sabes tu a que album va. El campo `disco` es para discos dobles (CD1 = 1, CD2 = 2) |
 | 3. Importar | **&#10003; Importar** | Manda los ficheros a Lidarr emparejando pista por pista | Cuando la fila dice Pendiente o Parcial |
 | Resto | **Reparar vinculo** | Rehace la asociacion de ficheros que ya estan en la libreria | Cuando Lidarr dice "importado" pero las pistas siguen sin fichero |
+| Resto | **Elegir edicion** | Cambia la edicion de MusicBrainz que monitoriza Lidarr a la que cuadra con lo descargado | Cuando un album sale siempre incompleto porque Lidarr monitoriza una edicion con bonus que YouTube Music no tiene (ver abajo) |
 | Resto | **Recolocar pistas** | Re-empareja **por duracion** los ficheros ya importados, los renombra y reetiqueta | Cuando el audio es bueno pero esta guardado bajo el titulo de otra cancion (ver abajo) |
 | Resto | **Forzar re-descarga** | Borra los ficheros locales **y** limpia el cache de ytdl-sub, y relanza | Cuando ytdl-sub cree que ya se descargo algo que en realidad falta |
 | Resto | **MusicBrainz** | Abre MusicBrainz con el formulario de alta ya relleno | Cuando el disco no existe en MusicBrainz y hay que darlo de alta para que Lidarr pueda verlo |
@@ -99,6 +100,14 @@ hasta el final. El reproductor muestra un titulo y suena otra cosa.
 
 ## Botones generales
 
+- **Sincronizar letras** — mete la letra dentro de cada fichero (Navidrome y
+  Amperfy la leen de ahi) y baja de LRCLIB las que falten. Un `.lrc` suelto se
+  pierde en cuanto se renombra el audio; embebida, no.
+- **Revisar sueltos** — lista los ficheros de audio tirados en la raiz de cada
+  artista, fuera de cualquier album.
+- **Apartar duplicados sueltos** — mueve (no borra) a `<staging>/_sueltos/` los
+  que son duplicado exacto de una pista ya colocada. Los que no existen en
+  ningun album se dejan y se listan, porque esos hay que importarlos.
 - **Verificar libreria** — comprueba que ningun fichero esta guardado bajo el
   titulo de otra cancion, comparando duraciones contra Lidarr.
 - **Forzar descarga de ytdl-sub ahora** — lanza el ciclo de descargas sin
@@ -145,6 +154,57 @@ tiene más ficheros y la otra se reclasifica.
   te lo dice y te sugiere "Reparar vínculo".
 - En discos dobles, si un fichero no encaja por número dentro de su disco, se
   empareja por posición absoluta. Sin esto solo entraba la primera mitad.
+
+---
+
+## Los albumes fantasma y las canciones duplicadas
+
+Si Navidrome o Jellyfin muestran un artista con albumes repetidos, o el mismo
+disco partido en dos, casi siempre es una de estas tres:
+
+1. **Ficheros sueltos en la raiz del artista.** Los reproductores los agrupan
+   como un album sin nombre. Salian porque el formato multi-disco de Lidarr
+   estaba puesto como `{track:00} - {Track Title}`, **sin carpeta de album**,
+   asi que cada disco doble se volcaba en la raiz. Debe ser:
+   `{Album Title} ({Release Year})/CD{medium:0}/{track:00} - {Track Title}`.
+   Con eso arreglado, un *Rename Files* en Lidarr los recoloca solos.
+2. **Copias duplicadas.** El mismo audio dentro de su carpeta y suelto en la
+   raiz: cada cancion sale dos veces. Eso lo limpia **Apartar duplicados
+   sueltos**.
+3. **Filas viejas en la base de datos de Navidrome.** Ficheros que ya no
+   existen pero siguen listados. Se arregla con `ND_SCANNER_PURGEMISSING=full`
+   y un escaneo completo (`navidrome scan --full`).
+
+La cuarentena vive **fuera** de la libreria (`<staging>/_sueltos/`) a
+proposito: si se deja dentro, Lidarr la indexa y vuelve a enlazar justo lo que
+acabas de apartar.
+
+---
+
+## Cuando el album sale siempre incompleto
+
+MusicBrainz suele tener varias ediciones del mismo disco. Si Lidarr monitoriza
+la digital de 26 pistas y YouTube Music sirve las 16 del disco original, el
+album se queda incompleto para siempre **y** las pistas entran corridas.
+**Elegir edicion** mira las duraciones de lo que hay en disco y se queda con la
+edicion que cuadra.
+
+---
+
+## Estructura del codigo
+
+```
+app.py            solo la app Flask y las rutas
+config.py         rutas, credenciales y umbrales
+state.py          overrides y descartados (lo que se guarda entre recargas)
+lidarr_api.py     llamadas a Lidarr
+matching.py       emparejar carpetas y ficheros con lo que Lidarr espera
+tagging.py        etiquetas y letras dentro de los ficheros
+staging.py        carpeta de descargas y control de ytdl-sub
+ytmusic.py        consultas a YouTube Music y semillas de MusicBrainz
+library.py        verificar, recolocar y limpiar la libreria ya importada
+templates.py      la plantilla HTML
+```
 
 ---
 
