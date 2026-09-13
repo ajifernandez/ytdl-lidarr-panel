@@ -1017,6 +1017,21 @@ def _track_length(path: Path) -> str | None:
     return None
 
 
+# Claves que se borran antes de escribir: si unos ficheros del mismo disco
+# las traen y otros no (o con valores distintos), Navidrome y Jellyfin parten
+# el album en dos. Pasa con los MBID y con la fecha: 10 ficheros con
+# date='2019' y 2 con '2019-03-22' salian como dos albumes 'Nuclear'.
+_TAGS_TO_RESET = (
+    "artist", "artists", "albumartist", "albumartists", "album", "title",
+    "tracknumber", "track", "discnumber", "disc", "disctotal", "totaldiscs",
+    "date", "year", "originaldate", "originalyear", "releasecountry",
+    "musicbrainz_albumid", "musicbrainz_releasegroupid", "musicbrainz_artistid",
+    "musicbrainz_albumartistid", "musicbrainz_trackid", "musicbrainz_releasetrackid",
+    "musicbrainz_albumtype", "musicbrainz_albumstatus",
+    "media", "label", "genre", "language", "encoder",
+)
+
+
 def retag_audio_file(
     path: Path,
     artist: str,
@@ -1025,6 +1040,7 @@ def retag_audio_file(
     track_num: int,
     disc_num: int | None = None,
     year: str | None = None,
+    ids: dict | None = None,
 ) -> bool:
     """Reescribe las etiquetas con los valores reales de Lidarr.
 
@@ -1046,12 +1062,12 @@ def retag_audio_file(
 
     # ytdl-sub escribe variantes redundantes (ARTISTS, ALBUM_ARTIST, "ALBUM ARTIST"
     # con espacio...) que segun el reproductor pueden ganarle a la correcta.
+    reset = {t.replace("_", "") for t in _TAGS_TO_RESET}
     try:
         raw = getattr(audio, "tags", None)
         if raw is not None and hasattr(raw, "keys"):
             for key in list(raw.keys()):
-                flat = str(key).upper().replace(" ", "").replace("_", "")
-                if flat in ("ARTISTS", "ALBUMARTISTS", "ALBUMARTIST", "ARTIST"):
+                if str(key).lower().replace(" ", "").replace("_", "") in reset:
                     try:
                         del raw[key]
                     except Exception:  # noqa: BLE001
@@ -1071,6 +1087,12 @@ def retag_audio_file(
         values["discnumber"] = str(disc_num)
     if year:
         values["date"] = year
+    # Los identificadores de MusicBrainz son lo que usan los reproductores
+    # para decidir que dos ficheros son el mismo disco. Escribirlos iguales en
+    # todas las pistas es lo que evita que el album salga partido.
+    for key, value in (ids or {}).items():
+        if value:
+            values[key] = value
 
     for key, value in values.items():
         try:
@@ -1106,6 +1128,14 @@ def retag_library(artist_name: str | None = None) -> tuple[bool, str]:
             files = {f["id"]: f for f in lidarr_get("/trackfile", artistId=art["id"])}
         except requests.RequestException:
             continue
+        # MBID de la edicion monitorizada de cada album (el que va en
+        # musicbrainz_albumid y por el que agrupan los reproductores).
+        release_info = {}
+        for aid, al in albums.items():
+            for r in al.get("releases", []):
+                if r.get("monitored"):
+                    release_info[aid] = r
+                    break
         for t in tracks:
             fid = t.get("trackFileId")
             if not fid or fid not in files:
@@ -1121,11 +1151,27 @@ def retag_library(artist_name: str | None = None) -> tuple[bool, str]:
                 missing += 1
                 continue
             al = albums.get(t.get("albumId")) or {}
-            year = (al.get("releaseDate") or "")[:4] or None
+            # Fecha completa (no solo el ano): Lidarr escribe 'YYYY-MM-DD' y si
+            # unos ficheros llevan una y otros otra, el album sale partido.
+            year = (al.get("releaseDate") or "")[:10] or None
             num = int(t["trackNumber"]) if str(t.get("trackNumber", "")).isdigit() else 1
+            rel = release_info.get(t.get("albumId")) or {}
+            ids = {
+                "musicbrainz_artistid": art.get("foreignArtistId"),
+                "musicbrainz_albumartistid": art.get("foreignArtistId"),
+                "musicbrainz_releasegroupid": al.get("foreignAlbumId"),
+                "musicbrainz_albumid": rel.get("foreignReleaseId"),
+                "musicbrainz_trackid": t.get("foreignRecordingId"),
+                "musicbrainz_releasetrackid": t.get("foreignTrackId"),
+                "musicbrainz_albumtype": (al.get("albumType") or "").lower() or None,
+                "musicbrainz_albumstatus": (rel.get("status") or "").lower() or None,
+                "media": rel.get("format"),
+                "disctotal": str(rel["mediumCount"]) if rel.get("mediumCount") else None,
+                "genre": (al.get("genres") or [None])[0],
+            }
             if retag_audio_file(
                 path, canonical, al.get("title", ""), t.get("title", ""), num,
-                t.get("mediumNumber"), year,
+                t.get("mediumNumber"), year, ids,
             ):
                 done += 1
             else:
