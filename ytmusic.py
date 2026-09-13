@@ -126,6 +126,7 @@ def classify_release(
             "lidarr_status": status,
             "lidarr_percent": percent,
             "lidarr_title": lidarr_album["title"],
+            "lidarr_album_id": lidarr_album["id"],
         }
     if yt_type:
         return {
@@ -135,6 +136,7 @@ def classify_release(
             "lidarr_status": "none",
             "lidarr_percent": None,
             "lidarr_title": None,
+            "lidarr_album_id": None,
         }
     if n_files >= 5:
         label, cls = "Album?", "album"
@@ -149,6 +151,7 @@ def classify_release(
         "lidarr_status": "none",
         "lidarr_percent": None,
         "lidarr_title": None,
+        "lidarr_album_id": None,
     }
 
 

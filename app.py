@@ -16,12 +16,14 @@ import re
 import time
 from urllib.parse import quote_plus, urlencode
 
-from flask import Flask, redirect, render_template_string, request, url_for
+import requests
+from flask import Flask, Response, redirect, render_template_string, request, send_file, url_for
 
 from config import (
     DEFAULT_CATEGORY,
     GROUP_ORDER,
     GROUP_TITLES,
+    LIDARR_API_KEY,
     LIDARR_STAGING_PATH,
     LIDARR_WEB_URL,
     STAGING_PATH,
@@ -36,6 +38,7 @@ from lidarr_api import (
     lidarr_get,
     monitored_release_id,
 )
+import jobs
 from library import (
     auto_link_artist,
     choose_best_release,
@@ -60,7 +63,9 @@ from staging import (
     scan_staging,
 )
 from tagging import retag_library, start_lyrics_sweep, sync_lyrics
-from templates import PAGE
+from catalog import load_catalog, rebuild_catalog, recheck_catalog
+from config import CATALOG_PATH
+from templates import CATALOG_PAGE, PAGE
 from ytmusic import (
     build_musicbrainz_seed_url,
     classify_release,
@@ -235,6 +240,8 @@ def index():
         show_dismissed=show_dismissed,
         dismissed_count=len(dismissed),
         ytdl_running=ytdl_running,
+        trabajos=jobs.listar(),
+        hay_trabajos=jobs.hay_en_curso(),
         ytdl_last_line=ytdl_last_line,
         search_query=search_query,
         search_results=search_results,
@@ -352,24 +359,24 @@ def delete_folder():
 @app.route("/retag_library", methods=["POST"])
 def retag_library_route():
     artist = request.form.get("artist", "").strip() or None
-    ok, msg = retag_library(artist)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("etiquetas", f"Normalizar etiquetas{(': ' + artist) if artist else ''}", retag_library, artist)
+    return redirect(url_for("index", message="Normalizando etiquetas. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/fill_gaps", methods=["POST"])
 def fill_gaps():
     artist = request.form.get("artist", "").strip()
     if not artist:
         return redirect(url_for("index", message="Falta artista.", ok=0))
-    ok, msg = fill_gaps_with_singles(artist)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("huecos", f"Rellenar huecos: {artist}", fill_gaps_with_singles, artist)
+    return redirect(url_for("index", message=f"Buscando huecos de {artist}. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/auto_link", methods=["POST"])
 def auto_link():
     artist = request.form.get("artist", "").strip()
     if not artist:
         return redirect(url_for("index", message="Falta artista.", ok=0))
-    ok, msg = auto_link_artist(artist)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("vincular", f"Vincular todo: {artist}", auto_link_artist, artist)
+    return redirect(url_for("index", message=f"Vinculando lo de {artist}. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/direct_download", methods=["POST"])
 def direct_download():
@@ -378,26 +385,29 @@ def direct_download():
     url = request.form.get("url", "").strip()
     if not artist or not folder or not url:
         return redirect(url_for("index", message="Falta artista, carpeta o URL.", ok=0))
-    ok, msg = direct_ytdlp_download(artist, folder, url)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("descarga", f"Descarga directa: {artist} / {folder}", direct_ytdlp_download, artist, folder, url)
+    return redirect(url_for("index", message=f"Descargando '{folder}'. El progreso sale arriba, en Actividad.", ok=1))
 
 @app.route("/verify_library", methods=["POST"])
 def verify_library_route():
     artist = request.form.get("artist", "").strip() or None
-    ok, msg = verify_library(artist)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("verificar", f"Verificar libreria{(': ' + artist) if artist else ''}", verify_library, artist)
+    return redirect(url_for("index", message="Verificando la libreria. El informe sale arriba, en Actividad.", ok=1))
 
 @app.route("/sync_lyrics", methods=["POST"])
 def sync_lyrics_route():
     artist = request.form.get("artist", "").strip() or None
-    ok, msg = sync_lyrics(artist)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("letras", f"Sincronizar letras{(': ' + artist) if artist else ''}", sync_lyrics, artist)
+    return redirect(url_for("index", message="Buscando letras. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/tidy_loose", methods=["POST"])
 def tidy_loose():
     apply = request.form.get("apply") == "1"
-    ok, msg = tidy_loose_files(apply=apply)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    if not apply:
+        ok, msg = tidy_loose_files(apply=False)
+        return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("limpieza", "Apartar duplicados sueltos", tidy_loose_files, True)
+    return redirect(url_for("index", message="Apartando duplicados. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/choose_release", methods=["POST"])
 def choose_release():
@@ -405,8 +415,8 @@ def choose_release():
     album = request.form.get("album", "").strip()
     if not artist or not album:
         return redirect(url_for("index", message="Falta artista o album.", ok=0))
-    ok, msg = choose_best_release(artist, album)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("edicion", f"Elegir edicion: {artist} / {album}", choose_best_release, artist, album)
+    return redirect(url_for("index", message=f"Buscando la edicion que cuadra con '{album}'. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/fix_slots", methods=["POST"])
 def fix_slots():
@@ -414,8 +424,8 @@ def fix_slots():
     album = request.form.get("album", "").strip()
     if not artist or not album:
         return redirect(url_for("index", message="Falta artista o album.", ok=0))
-    ok, msg = fix_album_slots(artist, album)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("recolocar", f"Recolocar pistas: {artist} / {album}", fix_album_slots, artist, album)
+    return redirect(url_for("index", message=f"Recolocando '{album}'. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/repair_link", methods=["POST"])
 def repair_link():
@@ -423,8 +433,8 @@ def repair_link():
     folder = request.form.get("folder", "").strip()
     if not artist or not folder:
         return redirect(url_for("index", message="Falta artista o carpeta.", ok=0))
-    ok, msg = repair_lidarr_link(artist, folder)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("reparar", f"Reparar vinculo: {artist} / {folder}", repair_lidarr_link, artist, folder)
+    return redirect(url_for("index", message=f"Reparando el vinculo de '{folder}'. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/import", methods=["POST"])
 def import_now():
@@ -432,8 +442,8 @@ def import_now():
     folder = request.form.get("folder", "").strip()
     if not artist or not folder:
         return redirect(url_for("index", message="Falta artista o carpeta.", ok=0))
-    ok, msg = import_album(artist, folder)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("importar", f"Importar: {artist} / {folder}", import_album, artist, folder)
+    return redirect(url_for("index", message=f"Importando '{folder}'. El resultado sale arriba, en Actividad.", ok=1))
 
 @app.route("/import_bulk", methods=["POST"])
 def import_now_bulk():
@@ -441,8 +451,69 @@ def import_now_bulk():
     type_class = request.form.get("type_class", "").strip() or None
     if not artist:
         return redirect(url_for("index", message="Falta artista.", ok=0))
-    ok, msg = import_bulk(artist, type_class)
-    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("importar", f"Importar todo: {artist}", import_bulk, artist, type_class)
+    return redirect(url_for("index", message=f"Importando lo pendiente de {artist}. El resultado sale arriba, en Actividad.", ok=1))
+
+
+
+@app.route("/cover/<int:album_id>")
+def cover(album_id: int):
+    """Portada del album, servida por el panel.
+
+    Va por aqui y no directa a Lidarr para no meter la API key en el HTML."""
+    try:
+        resp = requests.get(
+            f"{LIDARR_WEB_URL}/api/v1/mediacover/album/{album_id}/cover.jpg",
+            params={"apikey": LIDARR_API_KEY},
+            timeout=10,
+        )
+        if resp.status_code == 200 and resp.content:
+            return Response(resp.content, mimetype=resp.headers.get("Content-Type", "image/jpeg"),
+                            headers={"Cache-Control": "public, max-age=86400"})
+    except requests.RequestException:
+        pass
+    return Response(status=404)
+
+
+@app.route("/catalogo")
+def catalog_view():
+    data = load_catalog()
+    filas = []
+    message = request.args.get("message", "")
+    ok = request.args.get("ok", "1") == "1"
+    if request.args.get("recheck") == "1":
+        ok, filas, message = recheck_catalog()
+    catalogo = []
+    for entry in sorted(data.get("artists", {}).values(), key=lambda e: e["lidarr"]["name"]):
+        catalogo.append(
+            {
+                "lidarr": entry["lidarr"],
+                "ytmusic": entry.get("ytmusic") or {},
+                "misma_persona": entry.get("misma_persona"),
+                "albums": sorted(entry.get("albums", {}).values(), key=lambda a: (a.get("year") or "", a["title"])),
+            }
+        )
+    return render_template_string(CATALOG_PAGE, filas=filas, catalogo=catalogo, message=message, ok=ok)
+
+
+@app.route("/catalogo/rebuild", methods=["POST"])
+def catalog_rebuild():
+    artist = request.form.get("artist", "").strip() or None
+    jobs.lanzar("catalogo", "Reconstruir catalogo", rebuild_catalog, artist)
+    return redirect(url_for("catalog_view", message="Reconstruyendo el catalogo contra YouTube Music. Tarda un rato; el progreso sale en el panel, en Actividad.", ok=1))
+
+
+@app.route("/catalogo/recheck", methods=["POST"])
+def catalog_recheck():
+    return redirect(url_for("catalog_view", recheck=1))
+
+
+@app.route("/catalogo/descargar")
+def catalog_download():
+    if not CATALOG_PATH.is_file():
+        return redirect(url_for("catalog_view", message="Todavia no hay catalogo: reconstruyelo primero.", ok=0))
+    return send_file(CATALOG_PATH, as_attachment=True, download_name="catalog.json")
+
 
 if __name__ == "__main__":
     print(f"[letras] {start_lyrics_sweep()}", flush=True)

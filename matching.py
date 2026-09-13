@@ -217,6 +217,21 @@ def match_file_to_track(
 
     if best is not None and best_score >= 0.70 and dur_matches(best) is not False:
         return best, f"titulo aproximado ({best_score:.0%})"
+
+    # 3) Ultimo recurso: una unica pista libre con la duracion exacta.
+    #    Sirve cuando YouTube Music titula la cancion de otra forma ('La Dama
+    #    del Amanecer (Kelpie)' por 'Kelpie') y ademas la coloca en otra
+    #    posicion. Solo vale si NINGUNA otra pista libre comparte esa
+    #    duracion, para no volver a colocar nada a ciegas.
+    if duration is not None:
+        exactos = [
+            t
+            for t in all_tracks
+            if t["id"] not in taken and dur_matches(t) is True
+        ]
+        if len(exactos) == 1:
+            return exactos[0], "duracion exacta"
+
     return None, "sin coincidencia fiable"
 
 

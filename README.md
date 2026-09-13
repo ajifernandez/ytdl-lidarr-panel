@@ -212,10 +212,46 @@ queda huerfano en cuanto Lidarr o la recolocacion renombran el audio.
 
 ---
 
+## Actividad: ver que esta pasando sin salir del panel
+
+Todo lo que tarda (descargar, importar, verificar, recolocar, letras,
+reconstruir el catalogo) corre en segundo plano y aparece en **Actividad**,
+arriba del todo: que se esta haciendo, por donde va y como acabo. Mientras haya
+algo corriendo la pagina se refresca cada 5 s en vez de cada 20.
+
+Antes una descarga directa decia "revisa la carpeta despues", lo que obligaba a
+entrar por SSH. Ahora dice, por ejemplo, *"1 pista(s) nuevas, 16 en total en la
+carpeta. Ya se puede importar."*
+
+---
+
+## Catalogo Lidarr &lt;-&gt; YouTube Music
+
+En `/catalogo` (enlace en la barra de arriba) queda escrito **que artista y que
+album de Lidarr corresponde a que playlist de YouTube Music**, con el
+`playlistId` real, no el nombre. Se guarda en `catalog.json`, que se puede subir
+al repo: asi el emparejamiento sobrevive a reinstalar el contenedor.
+
+- **Reconstruir catalogo** — consulta Lidarr y YouTube Music artista por artista
+  y escribe los enlaces. Lo que no llega al 82 % de parecido se marca como
+  *dudoso* en vez de enlazarse a ciegas.
+- **Re-check de sincronia** — no toca nada, solo dice donde se han separado los
+  dos lados:
+  - *revisar* — YouTube Music devuelve un nombre distinto: puede ser un homonimo.
+  - *dudoso* / *sin enlace* — no hay un equivalente claro en YouTube Music.
+  - *incompleto* — al album le faltan pistas.
+  - *edicion cambiada* — la edicion que monitoriza Lidarr ya no es la del catalogo.
+  - *falta en Lidarr* — esta en YouTube Music y Lidarr no lo tiene dado de alta.
+- **Descargar catalog.json** — para subirlo al repo.
+
+---
+
 ## Estructura del codigo
 
 ```
 app.py            solo la app Flask y las rutas
+jobs.py           trabajos en segundo plano, lo que sale en Actividad
+catalog.py        enlaces Lidarr <-> YouTube Music y re-check de sincronia
 config.py         rutas, credenciales y umbrales
 state.py          overrides y descartados (lo que se guarda entre recargas)
 lidarr_api.py     llamadas a Lidarr

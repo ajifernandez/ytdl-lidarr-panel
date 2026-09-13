@@ -190,24 +190,45 @@ def delete_staging_folder(artist: str, folder: str) -> tuple[bool, str]:
     save_dismissed(dismissed)
     return True, f"Carpeta '{folder}' borrada ({n} archivo(s))."
 
-def direct_ytdlp_download(artist: str, folder: str, url: str) -> tuple[bool, str]:
-    """Descarga directa con yt-dlp dentro del contenedor de ytdl-sub,
-    sin pasar por su sistema de suscripciones/archive. Sirve quan ytdl-sub
-    se atasca (solo trae 1 pista nueva por ciclo en playlists ya conocidas)."""
+def direct_ytdlp_download(artist: str, folder: str, url: str, job=None) -> tuple[bool, str]:
+    """Descarga directa con yt-dlp dentro del contenedor de ytdl-sub, sin
+    pasar por su sistema de suscripciones/archive. Sirve cuando ytdl-sub se
+    atasca (solo trae 1 pista nueva por ciclo en playlists ya conocidas).
+
+    Se queda esperando y va contando pistas: antes se lanzaba en modo
+    'detach' y la unica forma de saber como iba era mirar la carpeta por
+    SSH."""
     try:
         import docker
     except ImportError:
         return False, "Falta el paquete 'docker' en el panel."
     dest = f"/music/{artist}/{folder}"
+    destino_local = STAGING_PATH / artist / folder
+
+    def cuenta() -> int:
+        try:
+            return len([f for f in destino_local.iterdir() if f.suffix.lower() in AUDIO_EXTENSIONS])
+        except OSError:
+            return 0
+
     try:
         client = docker.from_env()
         container = client.containers.get(YTDL_SUB_CONTAINER)
         mk = container.exec_run(cmd=["mkdir", "-p", dest], user=YTDL_SUB_RUN_USER)
         if mk.exit_code != 0:
             return False, f"No pude crear la carpeta destino: {mk.output.decode('utf-8', errors='replace')[:200]}"
-        container.exec_run(
+
+        antes = cuenta()
+        if job is not None:
+            from jobs import log as _log
+
+            _log(job, f"Descargando en {folder} (ya habia {antes} pista(s))...")
+
+        _res, stream = container.exec_run(
             cmd=[
                 "yt-dlp",
+                "--newline",
+                "--no-warnings",
                 "-x",
                 "--audio-format",
                 "opus",
@@ -216,15 +237,40 @@ def direct_ytdlp_download(artist: str, folder: str, url: str) -> tuple[bool, str
                 url,
             ],
             user=YTDL_SUB_RUN_USER,
-            detach=True,
+            stream=True,
         )
-        notify_telegram(f"\u2b07\ufe0f Descarga directa lanzada: {artist} - {folder}")
+        ultimo = ""
+        for trozo in stream:
+            texto = trozo.decode("utf-8", errors="replace")
+            for linea in texto.splitlines():
+                linea = _ANSI_RE.sub("", linea).strip()
+                if not linea:
+                    continue
+                # Las lineas de porcentaje llegan a cientos: solo interesan
+                # los hitos (cada fichero nuevo) y los errores.
+                if linea.startswith("[download] Destination:") or "Deleting original" in linea:
+                    ultimo = linea.split("/")[-1]
+                elif linea.lower().startswith("error"):
+                    ultimo = linea
+                elif "Downloading item" in linea or "[ExtractAudio]" in linea:
+                    ultimo = linea.split("/")[-1]
+                else:
+                    continue
+                if job is not None:
+                    from jobs import log as _log
+
+                    _log(job, f"{cuenta()} pista(s) | {ultimo[:90]}")
+
+        ahora = cuenta()
+        nuevas = ahora - antes
+        notify_telegram(f"\u2b07\ufe0f Descarga directa: {artist} - {folder} ({nuevas} pista(s) nuevas)")
         return True, (
-            f"Descarga directa lanzada para '{folder}' (bypass del archive de ytdl-sub). "
-            "Puede tardar varios minutos; revisa la carpeta despues."
+            f"'{folder}': {nuevas} pista(s) nuevas, {ahora} en total en la carpeta. "
+            "Ya se puede importar."
         )
     except Exception as exc:  # noqa: BLE001
-        return False, f"No se pudo lanzar la descarga directa: {exc}"
+        return False, f"La descarga directa fallo: {exc}"
+
 
 def force_redownload_folder(artist: str, folder: str) -> tuple[bool, str]:
     """Limpia del 'download archive' de ytdl-sub cualquier rastro de esta

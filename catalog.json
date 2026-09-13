@@ -1,0 +1,3272 @@
+{
+  "artists": {
+    "10": {
+      "albums": {
+        "82": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "f26e033d-6cd9-3ab9-adf1-798e383f1ce2",
+          "release_mbid": "2b060393-0f87-489c-800c-11c1b29095a1",
+          "release_tracks": 12,
+          "title": "Pereza",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2001",
+          "ytmusic": {
+            "browseId": "MPREb_ZfZCjMZIcIv",
+            "playlistId": "OLAK5uy_k7hh9glPyqT9d_MHK9Ui90yUDu55_f-wc",
+            "title": "Pereza",
+            "tracks": 12,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k7hh9glPyqT9d_MHK9Ui90yUDu55_f-wc",
+            "year": "2001"
+          }
+        },
+        "83": {
+          "confianza": 1.0,
+          "have": 15,
+          "mbid": "1403b210-76e4-371d-976a-f9463a665a52",
+          "release_mbid": "21f122d3-ac36-4154-a02e-218ad8c0fe26",
+          "release_tracks": 15,
+          "title": "Los amigos de los animales",
+          "tracks": 15,
+          "type": "Album",
+          "year": "2006",
+          "ytmusic": {
+            "browseId": "MPREb_o1IURafYYhs",
+            "playlistId": "OLAK5uy_k-PhbdNWUlZOjb3_ppDLiv8oUr6X_TazQ",
+            "title": "Los Amigos De Los Animales",
+            "tracks": 15,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k-PhbdNWUlZOjb3_ppDLiv8oUr6X_TazQ",
+            "year": "2006"
+          }
+        },
+        "84": {
+          "confianza": 1.0,
+          "have": 14,
+          "mbid": "912e5afa-e3c0-3362-883a-1ecc7365a042",
+          "release_mbid": "213ac3a4-b270-4106-8a15-f4a12ffe7ad4",
+          "release_tracks": 16,
+          "title": "Aproximaciones",
+          "tracks": 16,
+          "type": "Album",
+          "year": "2007",
+          "ytmusic": {
+            "browseId": "MPREb_7ZOx202pGpp",
+            "playlistId": "OLAK5uy_k6wr_cZ9LPBOnLqvB1P8IbjrXsWJgMkQs",
+            "title": "Aproximaciones",
+            "tracks": 16,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k6wr_cZ9LPBOnLqvB1P8IbjrXsWJgMkQs",
+            "year": "2004"
+          }
+        },
+        "85": {
+          "confianza": 1.0,
+          "have": 17,
+          "mbid": "1f4aad0a-57c7-4f04-afd6-f9390b627d54",
+          "release_mbid": "50006f29-8c8d-480b-8873-d5faaecebe37",
+          "release_tracks": 17,
+          "title": "Aviones",
+          "tracks": 17,
+          "type": "Album",
+          "year": "2009",
+          "ytmusic": {
+            "browseId": "MPREb_8bjye1H5gG9",
+            "playlistId": "OLAK5uy_lg0WrcMb2s53E-c83nh_UzVg5nr5d5b_U",
+            "title": "Aviones",
+            "tracks": 17,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lg0WrcMb2s53E-c83nh_UzVg5nr5d5b_U",
+            "year": "2009"
+          }
+        },
+        "86": {
+          "confianza": 1.0,
+          "have": 14,
+          "mbid": "3f166337-8552-3907-a05a-2a2b7afcbd6d",
+          "release_mbid": "1eea325a-9f5f-448d-993c-222067052914",
+          "release_tracks": 14,
+          "title": "Algo para cantar",
+          "tracks": 14,
+          "type": "Album",
+          "year": "2003",
+          "ytmusic": {
+            "browseId": "MPREb_QWMBvtYgnOW",
+            "playlistId": "OLAK5uy_nHBIhhdJFfZ3-II3SUutDMh339tXLeI6o",
+            "title": "Algo para Cantar",
+            "tracks": 14,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nHBIhhdJFfZ3-II3SUutDMh339tXLeI6o",
+            "year": "2003"
+          }
+        },
+        "87": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "11fa7583-7e59-3e90-aaaf-c52168db877f",
+          "release_mbid": "cc18ef53-bcf2-4877-bed1-f180433aa0e0",
+          "release_tracks": 12,
+          "title": "Animales",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2005",
+          "ytmusic": {
+            "browseId": "MPREb_wbFoykz7vW3",
+            "playlistId": "OLAK5uy_nz57lYLHUwXXJWgRfYgRDFGnWLUD1ZrTc",
+            "title": "Animales",
+            "tracks": 12,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nz57lYLHUwXXJWgRfYgRDFGnWLUD1ZrTc",
+            "year": "2005"
+          }
+        },
+        "88": {
+          "candidato": {
+            "browseId": "MPREb_NiU8zcFAn8p",
+            "playlistId": "OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+            "title": "Pereza 10 Años",
+            "tracks": 40,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+            "year": "2010"
+          },
+          "confianza": 0.39,
+          "have": 0,
+          "mbid": "f5f4a7bc-ddf1-42f8-a76c-939d1ce01c6f",
+          "release_mbid": "e710e244-d40c-4260-9256-19a6acfeca7d",
+          "release_tracks": 11,
+          "title": "Barcelona (Rarezas)",
+          "tracks": 11,
+          "type": "Album",
+          "year": "2006",
+          "ytmusic": null
+        },
+        "89": {
+          "candidato": {
+            "browseId": "MPREb_NiU8zcFAn8p",
+            "playlistId": "OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+            "title": "Pereza 10 Años",
+            "tracks": 40,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+            "year": "2010"
+          },
+          "confianza": 0.3,
+          "have": 0,
+          "mbid": "745a644a-fb29-4ed7-8f7c-3e4632811f16",
+          "release_mbid": "e61fe989-9c38-452c-bb88-f617234bedcf",
+          "release_tracks": 5,
+          "title": "BAires",
+          "tracks": 5,
+          "type": "Album",
+          "year": "2009",
+          "ytmusic": null
+        }
+      },
+      "lidarr": {
+        "id": 10,
+        "mbid": "9ea1ba7d-1d21-4208-9b8d-4b2d1cba5a82",
+        "name": "Pereza",
+        "path": "/media/music/Pereza"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_2ToWNykbHrs",
+          "playlistId": "OLAK5uy_lbJPLFJSs3GsO-tgz2W4GOL69-1xh8oJY",
+          "title": "Esencial Pereza",
+          "tracks": 30,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lbJPLFJSs3GsO-tgz2W4GOL69-1xh8oJY",
+          "year": "2013"
+        },
+        {
+          "browseId": "MPREb_NiU8zcFAn8p",
+          "playlistId": "OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+          "title": "Pereza 10 Años",
+          "tracks": 40,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nOad9kQgSL0F_uxabFeRUVojd1ZIc4TQI",
+          "year": "2010"
+        },
+        {
+          "browseId": "MPREb_aq0mLlaqRzA",
+          "playlistId": "OLAK5uy_mDJ8Vgh0fbAKXVMlLkgiGCE1uOaQdguw8",
+          "title": "Lo Que Me Gusta de Ti (Remasterizado)",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mDJ8Vgh0fbAKXVMlLkgiGCE1uOaQdguw8",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_JmA0eXc2Ost",
+          "playlistId": "OLAK5uy_lesRxq0TyDxLWD2KFodFiMxbGcbvfOrFM",
+          "title": "Pirata (Radio Edit)",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lesRxq0TyDxLWD2KFodFiMxbGcbvfOrFM",
+          "year": "2010"
+        },
+        {
+          "browseId": "MPREb_ubDeirw5KE4",
+          "playlistId": "OLAK5uy_nAlv-cJ-47AtpUsP_sxi9uWkT7RQXnfkU",
+          "title": "Violento Amor",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nAlv-cJ-47AtpUsP_sxi9uWkT7RQXnfkU",
+          "year": "2009"
+        },
+        {
+          "browseId": "MPREb_NAK1eNJIyA6",
+          "playlistId": "OLAK5uy_ka8FP0KlXXYZnVGg48RBCtYo1Eqpb3jbQ",
+          "title": "Aproximación",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_ka8FP0KlXXYZnVGg48RBCtYo1Eqpb3jbQ",
+          "year": "2007"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UC9H68NExz_wycj9bdMB5kPg",
+        "error": null,
+        "name": "Pereza",
+        "url": "https://music.youtube.com/channel/UC9H68NExz_wycj9bdMB5kPg"
+      }
+    },
+    "11": {
+      "albums": {
+        "154": {
+          "candidato": {
+            "browseId": "MPREb_qzwiioY4hB7",
+            "playlistId": "OLAK5uy_lA2gOb7KpNwykqKrL5yazo_45PnuY8x5o",
+            "title": "Bienvenidos al Temporal (Directo) (Pt. 2)",
+            "tracks": 9,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lA2gOb7KpNwykqKrL5yazo_45PnuY8x5o",
+            "year": "2018"
+          },
+          "confianza": 0.78,
+          "have": 10,
+          "mbid": "bd8ebde9-a60d-4d02-be1f-64a3b3d64453",
+          "release_mbid": "cd537399-5ab8-48ca-a4c5-2c0ca0ffb9d2",
+          "release_tracks": 19,
+          "title": "Bienvenidos al temporal",
+          "tracks": 19,
+          "type": "Album",
+          "year": "2018",
+          "ytmusic": null
+        },
+        "155": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "fdeb9371-92c2-4238-b9e7-ca06a34c5228",
+          "release_mbid": "e9144e3e-cf78-48b2-87a1-d30cb804928b",
+          "release_tracks": 1,
+          "title": "Ininteligible",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2022",
+          "ytmusic": {
+            "browseId": "MPREb_zzj31C8DjAO",
+            "playlistId": "OLAK5uy_mPJ3TLUB-E4LxLSNblLghO8BzV7AlU4EQ",
+            "title": "Ininteligible",
+            "tracks": 1,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mPJ3TLUB-E4LxLSNblLghO8BzV7AlU4EQ",
+            "year": "2022"
+          }
+        },
+        "156": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "55c94cf6-aba9-4293-91f3-4ce050a2e464",
+          "release_mbid": "3a2174b9-6941-4a26-8432-e6426a227f6b",
+          "release_tracks": 1,
+          "title": "Calle Melancolía",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2019",
+          "ytmusic": {
+            "browseId": "MPREb_TIwLTvIABSI",
+            "playlistId": "OLAK5uy_mSbjz16pmj0n_DT-E7mAJ36o3WAM4ubQ4",
+            "title": "Calle Melancolía",
+            "tracks": 1,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mSbjz16pmj0n_DT-E7mAJ36o3WAM4ubQ4",
+            "year": "2019"
+          }
+        },
+        "90": {
+          "confianza": 1.0,
+          "have": 4,
+          "mbid": "4c52bf6e-3118-4837-9b2a-be68f86d7ad4",
+          "release_mbid": "b1cb037f-fbd8-4c23-9af5-84601c7e5530",
+          "release_tracks": 10,
+          "title": "Se nos lleva el aire",
+          "tracks": 4,
+          "type": "Album",
+          "year": "2023",
+          "ytmusic": {
+            "browseId": "MPREb_cQmWRrSROto",
+            "playlistId": "OLAK5uy_k8UzHWeTOu_v4-FO4NNn1qaM5TNikpxVg",
+            "title": "Se nos lleva el aire",
+            "tracks": 10,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k8UzHWeTOu_v4-FO4NNn1qaM5TNikpxVg",
+            "year": "2023"
+          }
+        },
+        "91": {
+          "confianza": 1.0,
+          "have": 5,
+          "mbid": "6a685d75-be79-44c2-816d-fa9751e1cf7e",
+          "release_mbid": "03085c8a-0e6b-4b74-8476-5d97f1e6b10e",
+          "release_tracks": 6,
+          "title": "Mayéutica",
+          "tracks": 5,
+          "type": "Album",
+          "year": "2021",
+          "ytmusic": {
+            "browseId": "MPREb_9b2TgzCeAeL",
+            "playlistId": "OLAK5uy_kMdXWgpTF26Ckav3KewnNGQ8EJfOvbt8k",
+            "title": "Mayéutica",
+            "tracks": 6,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kMdXWgpTF26Ckav3KewnNGQ8EJfOvbt8k",
+            "year": "2021"
+          }
+        },
+        "92": {
+          "confianza": 1.0,
+          "have": 7,
+          "mbid": "db6cb107-3447-41f4-9cab-bcf090c4c71e",
+          "release_mbid": "a75d4878-a293-4ae6-abd0-90f6f97944c2",
+          "release_tracks": 8,
+          "title": "Lo que aletea en nuestras cabezas",
+          "tracks": 7,
+          "type": "Album",
+          "year": "2015",
+          "ytmusic": {
+            "browseId": "MPREb_1fBXYXBtBUD",
+            "playlistId": "OLAK5uy_nn-E7vkyyE1sSAXfNEftS4fdQno7lF8zQ",
+            "title": "Lo Que Aletea en Nuestras Cabezas",
+            "tracks": 8,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nn-E7vkyyE1sSAXfNEftS4fdQno7lF8zQ",
+            "year": "2015"
+          }
+        },
+        "93": {
+          "confianza": 1.0,
+          "have": 9,
+          "mbid": "fad2d33a-6054-4274-a9dc-05dec467df91",
+          "release_mbid": "fbbb4385-c3e4-419c-939d-5d3a4aa0773c",
+          "release_tracks": 10,
+          "title": "Destrozares, canciones para el final de los tiempos",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2016",
+          "ytmusic": {
+            "browseId": "MPREb_hUxoGeMpxSs",
+            "playlistId": "OLAK5uy_nF7HwQg1Vgh3gOlJjxUDJ_Qb61D7WZ5vA",
+            "title": "Destrozares, Canciones para el Final de los Tiempos",
+            "tracks": 10,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nF7HwQg1Vgh3gOlJjxUDJ_Qb61D7WZ5vA",
+            "year": "2016"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 11,
+        "mbid": "b435c75d-25e8-464c-8b82-12ca0eaec926",
+        "name": "Robe",
+        "path": "/media/music/Robe"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_qzwiioY4hB7",
+          "playlistId": "OLAK5uy_lA2gOb7KpNwykqKrL5yazo_45PnuY8x5o",
+          "title": "Bienvenidos al Temporal (Directo) (Pt. 2)",
+          "tracks": 9,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lA2gOb7KpNwykqKrL5yazo_45PnuY8x5o",
+          "year": "2018"
+        },
+        {
+          "browseId": "MPREb_54GVSo055GZ",
+          "playlistId": "OLAK5uy_l4elgE3sz82dMPDcvrIU9-xBEJ4H5F2g4",
+          "title": "Bienvenidos al Temporal (Directo) (Pt. 1)",
+          "tracks": 10,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_l4elgE3sz82dMPDcvrIU9-xBEJ4H5F2g4",
+          "year": "2018"
+        },
+        {
+          "browseId": "MPREb_R8dUSN3wFKo",
+          "playlistId": "OLAK5uy_mzB9lF9THSZBXa3MqTODcO1MB543EMbHc",
+          "title": "Nada que perder",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mzB9lF9THSZBXa3MqTODcO1MB543EMbHc",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_2Rg9hgO0ewk",
+          "playlistId": "OLAK5uy_lt9iRTFiYgfGGg34IOXSYpnmeBgOswZg4",
+          "title": "Segundo movimiento: Mierda de filosofía",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lt9iRTFiYgfGGg34IOXSYpnmeBgOswZg4",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_yrWypdmYFQP",
+          "playlistId": "OLAK5uy_nmiewXz15G4GmCr3xHHZVFsyTSY013feM",
+          "title": "Por Encima del Bien y del Mal",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nmiewXz15G4GmCr3xHHZVFsyTSY013feM",
+          "year": "2016"
+        },
+        {
+          "browseId": "MPREb_98pSA3mnWZw",
+          "playlistId": "OLAK5uy_ntVcMg2XDidy8eAGmoQWTEurqKX7duQAI",
+          "title": "...Y Rozar Contigo",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_ntVcMg2XDidy8eAGmoQWTEurqKX7duQAI",
+          "year": "2015"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UCdO8EyeQt8SW9Mj3bnAbWrA",
+        "error": null,
+        "name": "Robe",
+        "url": "https://music.youtube.com/channel/UCdO8EyeQt8SW9Mj3bnAbWrA"
+      }
+    },
+    "12": {
+      "albums": {
+        "159": {
+          "confianza": 1.0,
+          "have": 15,
+          "mbid": "d68c8e19-1185-4233-aa8b-df10a402bd48",
+          "release_mbid": "20d98b93-a4eb-434e-a680-1b61690da200",
+          "release_tracks": 16,
+          "title": "Fireworks & Rollerblades",
+          "tracks": 16,
+          "type": "Album",
+          "year": "2024",
+          "ytmusic": {
+            "browseId": "MPREb_2QBwm7SGXC3",
+            "playlistId": "OLAK5uy_l7_LGhEVHLCQWEmUDu_5Y9aQ_8CrzWcQM",
+            "title": "Fireworks & Rollerblades",
+            "tracks": 15,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l7_LGhEVHLCQWEmUDu_5Y9aQ_8CrzWcQM",
+            "year": "2024"
+          }
+        },
+        "160": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "8e25d6da-5fd3-4f30-9735-7ac39ddb9816",
+          "release_mbid": "e4fdb1dc-f4a5-4d73-8e53-3f4d12c8df60",
+          "release_tracks": 10,
+          "title": "American Heart",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2025",
+          "ytmusic": {
+            "browseId": "MPREb_ujYI2UlgkXv",
+            "playlistId": "OLAK5uy_l2pfmPTpto8SB3UBL6KEsEElSZZ3sJjro",
+            "title": "American Heart",
+            "tracks": 10,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l2pfmPTpto8SB3UBL6KEsEElSZZ3sJjro",
+            "year": "2025"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 12,
+        "mbid": "62b914a7-d775-4bb4-bb5e-d46e7df115b5",
+        "name": "Benson Boone",
+        "path": "/media/music/Benson Boone"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_ITCjDYLmTnr",
+          "playlistId": "OLAK5uy_mRqownyP83cRTY0hpxET8DBeBS77NP_Fk",
+          "title": "Walk Me Home...",
+          "tracks": 8,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mRqownyP83cRTY0hpxET8DBeBS77NP_Fk",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_HOjk6EmJbkB",
+          "playlistId": "OLAK5uy_kZFi5TZnG6z7G66FC1XuCvs2YjG_yfuec",
+          "title": "The Time Of My Life",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kZFi5TZnG6z7G66FC1XuCvs2YjG_yfuec",
+          "year": "2026"
+        },
+        {
+          "browseId": "MPREb_Y9EedH7mezP",
+          "playlistId": "OLAK5uy_nzwwgrcZMYx5uwLOg9mnc-5YGtAg-4bvw",
+          "title": "Momma Song",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nzwwgrcZMYx5uwLOg9mnc-5YGtAg-4bvw",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_QmFBAFse5fH",
+          "playlistId": "OLAK5uy_nAkRicSwz3lFaK8Lmkzi0Qx75zEQE52JI",
+          "title": "Mystical Magical",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nAkRicSwz3lFaK8Lmkzi0Qx75zEQE52JI",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_9jfIf5WhT1d",
+          "playlistId": "OLAK5uy_nVZyUfGzw6olkogoQuthoVb6m3BkwGWz4",
+          "title": "Sorry I'm Here For Someone Else",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nVZyUfGzw6olkogoQuthoVb6m3BkwGWz4",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_J5RvzSeX6oC",
+          "playlistId": "OLAK5uy_mS33nsO_KZ5_yHIS15QuVlPQFapTtWDIk",
+          "title": "Pretty Slowly",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mS33nsO_KZ5_yHIS15QuVlPQFapTtWDIk",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_yRaAx2E6yF4",
+          "playlistId": "OLAK5uy_luoVdy9ObCJxYRaQQZwxsOOD0NQF304Gw",
+          "title": "Slow It Down",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_luoVdy9ObCJxYRaQQZwxsOOD0NQF304Gw",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_lkYOmlznBcf",
+          "playlistId": "OLAK5uy_lNu5CR_gSX4xKYgaV0ESbDBva1Oc7wgA0",
+          "title": "Beautiful Things (Alternate Versions)",
+          "tracks": null,
+          "type": "EP",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lNu5CR_gSX4xKYgaV0ESbDBva1Oc7wgA0",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_YLmLWi6Kb02",
+          "playlistId": "OLAK5uy_mziNK1RtyIcc-RHPe_qnrtLNoVezaufA4",
+          "title": "Beautiful Things",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mziNK1RtyIcc-RHPe_qnrtLNoVezaufA4",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_aoIIWljgA3S",
+          "playlistId": "OLAK5uy_kUdcgYtKXkExZoqUGGK9R4PjfZApIwbhY",
+          "title": "To Love Someone",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kUdcgYtKXkExZoqUGGK9R4PjfZApIwbhY",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_nXhSvgcuREk",
+          "playlistId": "OLAK5uy_lnj-_wMAIexeTdhAfvPi4G7iFtZFaAfXo",
+          "title": "In The Stars (Sped Up)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lnj-_wMAIexeTdhAfvPi4G7iFtZFaAfXo",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_wsBu6qwAGA7",
+          "playlistId": "OLAK5uy_nLOoxXb5uJ1Lr-R2TNh5MCW1czN5RhDqc",
+          "title": "PULSE",
+          "tracks": null,
+          "type": "EP",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nLOoxXb5uJ1Lr-R2TNh5MCW1czN5RhDqc",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_zGxdOmnDp17",
+          "playlistId": "OLAK5uy_l6cou3KiPsoIj-kHfUlOxm8laewx1TQ3I",
+          "title": "What Was",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_l6cou3KiPsoIj-kHfUlOxm8laewx1TQ3I",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_v9KGyTyVutP",
+          "playlistId": "OLAK5uy_nSD6vWKrx_BOkg6VZOmmc_Jx32ltMhhDs",
+          "title": "Sugar Sweet",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nSD6vWKrx_BOkg6VZOmmc_Jx32ltMhhDs",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_NwZIMqWPB7t",
+          "playlistId": "OLAK5uy_m0Ci8ySllgUBKRKJeYa8sZr3Zr4JrgpM4",
+          "title": "Before You",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_m0Ci8ySllgUBKRKJeYa8sZr3Zr4JrgpM4",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_EKMGoLxhjPP",
+          "playlistId": "OLAK5uy_lLWG78oA_iHxXm-tHF0bNWit0yt_jApLA",
+          "title": "Better Alone",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lLWG78oA_iHxXm-tHF0bNWit0yt_jApLA",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_11lRWtCVSZ7",
+          "playlistId": "OLAK5uy_kLAdezo-qS5fvOW6zuHPgIM5V3BtkrIwM",
+          "title": "In The Stars (French Version)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kLAdezo-qS5fvOW6zuHPgIM5V3BtkrIwM",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_ftX8f1RUVO2",
+          "playlistId": "OLAK5uy_lrcqjuq0AG1f8fFaAovxvAZt2n1dVYfds",
+          "title": "In The Stars",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lrcqjuq0AG1f8fFaAovxvAZt2n1dVYfds",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_t0RhSHJjiXS",
+          "playlistId": "OLAK5uy_k0fMpncoCjhzCq9ZB4BnHfl-zcfWW6CgQ",
+          "title": "ROOM FOR 2",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k0fMpncoCjhzCq9ZB4BnHfl-zcfWW6CgQ",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_O9AFdMb5mey",
+          "playlistId": "OLAK5uy_nldBHG2u3-7i6RV4CUbqXxZ8kIK5piRLE",
+          "title": "GHOST TOWN (cassette version)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nldBHG2u3-7i6RV4CUbqXxZ8kIK5piRLE",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_G62mP7PnrKN",
+          "playlistId": "OLAK5uy_k_EK_7h7pupURJAtFfbGjko811WHc1ih0",
+          "title": "GHOST TOWN (campfire version)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k_EK_7h7pupURJAtFfbGjko811WHc1ih0",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_8yWMrSU9D4g",
+          "playlistId": "OLAK5uy_k3CwuunQtljG9tdcNEuB1M1JMY03XUXvk",
+          "title": "Ghost Town",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k3CwuunQtljG9tdcNEuB1M1JMY03XUXvk",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_0R4aHF1S3wO",
+          "playlistId": "OLAK5uy_nNAmCNRMPknkIZJQDSGToWV-Q5mjPAwmM",
+          "title": "In The Stars (Live Version)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nNAmCNRMPknkIZJQDSGToWV-Q5mjPAwmM",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_EkI95ycn3J6",
+          "playlistId": "OLAK5uy_nW4I3FtUfRbC4uz0Ce6Mw75Lns-Zjfw_U",
+          "title": "In The Stars (Remixes)",
+          "tracks": null,
+          "type": "EP",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nW4I3FtUfRbC4uz0Ce6Mw75Lns-Zjfw_U",
+          "year": "2023"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UChN7Bcek6HoXA-j8K8T7olQ",
+        "error": null,
+        "name": "Benson Boone",
+        "url": "https://music.youtube.com/channel/UChN7Bcek6HoXA-j8K8T7olQ"
+      }
+    },
+    "5": {
+      "albums": {
+        "100": {
+          "candidato": {
+            "browseId": "MPREb_QAjR2sjIhfd",
+            "playlistId": "OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+            "title": "La ruta de los sordos",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+            "year": "2025"
+          },
+          "confianza": 0.7,
+          "have": 0,
+          "mbid": "ff9012bb-9e92-32d8-a18f-a15976f8587a",
+          "release_mbid": "971ff4ee-d16e-41e0-abe2-4cbf073a5580",
+          "release_tracks": 1,
+          "title": "La rosa de los vientos",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2004",
+          "ytmusic": null
+        },
+        "101": {
+          "candidato": {
+            "browseId": "MPREb_49AAF5VDb7H",
+            "playlistId": "OLAK5uy_lDYD5ZQIvKu3yb1UFwEeTGnxULzNH45nM",
+            "title": "Y ahora voy a salir (Ranxeira) EP",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lDYD5ZQIvKu3yb1UFwEeTGnxULzNH45nM",
+            "year": "2007"
+          },
+          "confianza": 0.45,
+          "have": 0,
+          "mbid": "b91787b5-e605-3604-9cc0-495d1646c329",
+          "release_mbid": "36beb8a1-52af-427d-83f9-829e29bbc187",
+          "release_tracks": 3,
+          "title": "Hoy toca ser feliz",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2006",
+          "ytmusic": null
+        },
+        "102": {
+          "confianza": 0.9,
+          "have": 1,
+          "mbid": "3ed3b4cc-f9ff-4485-ae53-561b715c13ca",
+          "release_mbid": "5713d84f-9656-487c-9b20-2fe870b31e12",
+          "release_tracks": 3,
+          "title": "Deja de llorar",
+          "tracks": 3,
+          "type": "Single",
+          "year": "2008",
+          "ytmusic": {
+            "browseId": "MPREb_Jvf9MUZecKd",
+            "playlistId": "OLAK5uy_n2Hxg44NVsYVoxoKjzCMXuj3kWBn4VzBc",
+            "title": "Deja de llorar EP",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_n2Hxg44NVsYVoxoKjzCMXuj3kWBn4VzBc",
+            "year": "2008"
+          }
+        },
+        "103": {
+          "confianza": 1.0,
+          "have": 4,
+          "mbid": "cd0cc7b1-0b13-483a-922a-b26cf76a7809",
+          "release_mbid": "f86aae1c-9d09-4e51-9425-f7130a608132",
+          "release_tracks": 4,
+          "title": "Puedes contar conmigo",
+          "tracks": 4,
+          "type": "Single",
+          "year": "2008",
+          "ytmusic": {
+            "browseId": "MPREb_yRoNvRT4PfA",
+            "playlistId": "OLAK5uy_luavMfm_x5_hITjdKVDxXF2M9lnutFnVo",
+            "title": "Puedes contar conmigo - EP",
+            "tracks": null,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_luavMfm_x5_hITjdKVDxXF2M9lnutFnVo",
+            "year": "2008"
+          }
+        },
+        "104": {
+          "confianza": 1.0,
+          "have": 4,
+          "mbid": "2576c4f6-bd10-347e-be3e-2fb83f5daa19",
+          "release_mbid": "4ece9483-a0d7-4422-bb86-cdb4d3c6366a",
+          "release_tracks": 4,
+          "title": "Diabulus in musica",
+          "tracks": 4,
+          "type": "Single",
+          "year": "2006",
+          "ytmusic": {
+            "browseId": "MPREb_moKEXHdHISL",
+            "playlistId": "OLAK5uy_kC7yCtr_YbDrboDjLp-PJuGogWTli1Wl4",
+            "title": "Diabulus In Música",
+            "tracks": null,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kC7yCtr_YbDrboDjLp-PJuGogWTli1Wl4",
+            "year": "2006"
+          }
+        },
+        "105": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "116e545e-4c84-423d-ab22-ec9ba0f9bd4b",
+          "release_mbid": "a1447e4a-af91-4db6-bace-14abc3268bdd",
+          "release_tracks": 3,
+          "title": "Que el viento sople a tu favor",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_0e3h3ycYtdl",
+            "playlistId": "OLAK5uy_kseJjJAn54vzQVYRzt_kNHVBdPjzi5J-o",
+            "title": "Que el viento sople a tu favor",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kseJjJAn54vzQVYRzt_kNHVBdPjzi5J-o",
+            "year": "2010"
+          }
+        },
+        "106": {
+          "confianza": 0.92,
+          "have": 2,
+          "mbid": "871b9e2e-ab13-43e9-a422-8cee7934725f",
+          "release_mbid": "a2a5aa88-30ef-4c64-b7cf-9804bdbd0e54",
+          "release_tracks": 3,
+          "title": "Vodka'n'roll",
+          "tracks": 3,
+          "type": "Single",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_q6J3HpoR6N3",
+            "playlistId": "OLAK5uy_l1Qdbg-Gz3hmgKL2ZoeunVTvrsoM2upJY",
+            "title": "Vodka and roll - EP",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l1Qdbg-Gz3hmgKL2ZoeunVTvrsoM2upJY",
+            "year": "2010"
+          }
+        },
+        "107": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "bcd06d88-8339-4450-a9d0-cd52b6140e30",
+          "release_mbid": "b05cddeb-f368-4274-a2cb-714a70585443",
+          "release_tracks": 20,
+          "title": "A Costa da Morte",
+          "tracks": 20,
+          "type": "Album",
+          "year": "2007",
+          "ytmusic": {
+            "browseId": "MPREb_ITsim2OH1r7",
+            "playlistId": "OLAK5uy_nbLneF7N561mbYhL64X0OgAEKw2jOD7BI",
+            "title": "A Costa Da Morte",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nbLneF7N561mbYhL64X0OgAEKw2jOD7BI",
+            "year": "2010"
+          }
+        },
+        "108": {
+          "confianza": 0.95,
+          "have": 1,
+          "mbid": "b608ea8c-7a1e-30d1-9045-269e3b8c5734",
+          "release_mbid": "a186635b-6bda-41a6-a023-cf3da9c04971",
+          "release_tracks": 2,
+          "title": "Y ahora voy a salir (Ranxeira)",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2007",
+          "ytmusic": {
+            "browseId": "MPREb_49AAF5VDb7H",
+            "playlistId": "OLAK5uy_lDYD5ZQIvKu3yb1UFwEeTGnxULzNH45nM",
+            "title": "Y ahora voy a salir (Ranxeira) EP",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lDYD5ZQIvKu3yb1UFwEeTGnxULzNH45nM",
+            "year": "2007"
+          }
+        },
+        "109": {
+          "candidato": {
+            "browseId": "MPREb_lpjPL8xyZWY",
+            "playlistId": "OLAK5uy_lbMKl5IzgIohuGJ3I5p6ayrU-B4vIZSR8",
+            "title": "La Dama del Mar",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lbMKl5IzgIohuGJ3I5p6ayrU-B4vIZSR8",
+            "year": "2021"
+          },
+          "confianza": 0.58,
+          "have": 0,
+          "mbid": "0221f4c6-1b95-4bd1-9a9c-447424de0b83",
+          "release_mbid": "4e5c07e1-9c49-405a-8014-1a9e7d5d2d61",
+          "release_tracks": 1,
+          "title": "La danza del fuego (2015)",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2015",
+          "ytmusic": null
+        },
+        "110": {
+          "confianza": 1.0,
+          "have": 4,
+          "mbid": "552c5984-5b33-390c-825d-61386188136e",
+          "release_mbid": "3207e595-541e-454a-9528-b8a394467ae2",
+          "release_tracks": 18,
+          "title": "Fölktergeist",
+          "tracks": 18,
+          "type": "Album",
+          "year": "2002",
+          "ytmusic": {
+            "browseId": "MPREb_ocuWqsVoudQ",
+            "playlistId": "OLAK5uy_nY3rsPUrbbz2lA07hT2glpQl2h3JdXLV8",
+            "title": "Folktergeist",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nY3rsPUrbbz2lA07hT2glpQl2h3JdXLV8",
+            "year": "2002"
+          }
+        },
+        "111": {
+          "confianza": 1.0,
+          "have": 8,
+          "mbid": "b3bac9a6-048a-3e3b-8963-b8c3322869d4",
+          "release_mbid": "a8b81479-4766-4d30-93da-2224f6d56598",
+          "release_tracks": 16,
+          "title": "Madrid Las Ventas",
+          "tracks": 16,
+          "type": "Album",
+          "year": "2005",
+          "ytmusic": {
+            "browseId": "MPREb_4tLyJyvo9wG",
+            "playlistId": "OLAK5uy_lVFu4UiNw22M_YtgljhV6EuXn3W2_Jm9E",
+            "title": "Madrid Las Ventas",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lVFu4UiNw22M_YtgljhV6EuXn3W2_Jm9E",
+            "year": "2005"
+          }
+        },
+        "112": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "32a1b1c2-97dc-3213-9181-a055baf6d17b",
+          "release_mbid": "3d4414fd-9b75-49ff-9c03-07f04a3b49bf",
+          "release_tracks": 11,
+          "title": "Barakaldo D.F.",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2008",
+          "ytmusic": {
+            "browseId": "MPREb_cWRbJx0I1b8",
+            "playlistId": "OLAK5uy_ntNaANNKqPr8xhmiO6V7rmSwlYWI3_qp4",
+            "title": "Barakaldo D.F.",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_ntNaANNKqPr8xhmiO6V7rmSwlYWI3_qp4",
+            "year": "2008"
+          }
+        },
+        "113": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "07b265bc-2393-4365-94ea-f6ea336e5f84",
+          "release_mbid": "26e5b6de-a60c-42ef-9ac0-c3b35a8b143e",
+          "release_tracks": 1,
+          "title": "Xanandra",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_FPtb6vzUn0U",
+            "playlistId": "OLAK5uy_nsOCZ_VHIm03-xdiz4q9z5OxqgeH-suOk",
+            "title": "Xanandra",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nsOCZ_VHIm03-xdiz4q9z5OxqgeH-suOk",
+            "year": "2012"
+          }
+        },
+        "114": {
+          "confianza": 0.87,
+          "have": 17,
+          "mbid": "2e270366-2a99-4f87-9dd2-cdb254058a69",
+          "release_mbid": "e23b5d50-95f8-4352-8190-384d00aa3f6f",
+          "release_tracks": 17,
+          "title": "Diabulus in opera",
+          "tracks": 17,
+          "type": "Album",
+          "year": "2017",
+          "ytmusic": {
+            "browseId": "MPREb_0rtP4J3qN1U",
+            "playlistId": "OLAK5uy_nA4DReAEE1V-kXRBMLdVXxkv95wk4xdpU",
+            "title": "Diabulus in Opera (Live)",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nA4DReAEE1V-kXRBMLdVXxkv95wk4xdpU",
+            "year": "2017"
+          }
+        },
+        "115": {
+          "candidato": {
+            "browseId": "MPREb_exwnXYAwhVU",
+            "playlistId": "OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "title": "La cantiga de las brujas",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "year": "2019"
+          },
+          "confianza": 0.62,
+          "have": 1,
+          "mbid": "f4d289a6-03f2-4624-9a4d-5474dfda30ab",
+          "release_mbid": "067a4ce1-446b-4d78-8565-177f44c23245",
+          "release_tracks": 1,
+          "title": "La cantata del diablo",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2017",
+          "ytmusic": null
+        },
+        "116": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "3de98af9-3859-441a-9f50-c775f3d1e752",
+          "release_mbid": "e4a8fd0c-4792-4f01-abaf-85395bf1f38a",
+          "release_tracks": 1,
+          "title": "La cantiga de las brujas",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2019",
+          "ytmusic": {
+            "browseId": "MPREb_exwnXYAwhVU",
+            "playlistId": "OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "title": "La cantiga de las brujas",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "year": "2019"
+          }
+        },
+        "117": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "3f9f2bb4-a6b5-4f8e-9de0-bd4f33f8ed6b",
+          "release_mbid": "d8cd9f80-ac9c-454f-aac4-3b296747b3fd",
+          "release_tracks": 1,
+          "title": "El Cervezo: El árbol de la birra",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2020",
+          "ytmusic": {
+            "browseId": "MPREb_wTxs8TJsXjr",
+            "playlistId": "OLAK5uy_mgin4cBPM1FrJfN5vfnRh7xp50YKVYqr4",
+            "title": "El Cervezo (El árbol de la birra)",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mgin4cBPM1FrJfN5vfnRh7xp50YKVYqr4",
+            "year": "2020"
+          }
+        },
+        "118": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "ebd1dc09-673d-4f13-8847-43db71e7c3b9",
+          "release_mbid": "9a11ce64-c089-4657-9830-cec562a5f119",
+          "release_tracks": 1,
+          "title": "Bandera negra",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2021",
+          "ytmusic": {
+            "browseId": "MPREb_Ne9etPRz56v",
+            "playlistId": "OLAK5uy_lHzb-I9E5pNcs2U_7TefWJAX7wsN6MNWQ",
+            "title": "Bandera Negra",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lHzb-I9E5pNcs2U_7TefWJAX7wsN6MNWQ",
+            "year": "2021"
+          }
+        },
+        "119": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "084cfa8a-09a2-4939-98ec-942d6ae462d3",
+          "release_mbid": "05ffebb2-1c96-495e-b28e-6d1a839381d8",
+          "release_tracks": 1,
+          "title": "La dama del mar",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2021",
+          "ytmusic": {
+            "browseId": "MPREb_lpjPL8xyZWY",
+            "playlistId": "OLAK5uy_lbMKl5IzgIohuGJ3I5p6ayrU-B4vIZSR8",
+            "title": "La Dama del Mar",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lbMKl5IzgIohuGJ3I5p6ayrU-B4vIZSR8",
+            "year": "2021"
+          }
+        },
+        "121": {
+          "candidato": {
+            "browseId": "MPREb_QAjR2sjIhfd",
+            "playlistId": "OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+            "title": "La ruta de los sordos",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+            "year": "2025"
+          },
+          "confianza": 0.64,
+          "have": 0,
+          "mbid": "e63dd041-c0c6-4b92-912f-1cb09302cc65",
+          "release_mbid": "4f1fd46e-3ec6-46e9-8802-0db5bdbee99d",
+          "release_tracks": 1,
+          "title": "El libro de las sombras",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2013",
+          "ytmusic": null
+        },
+        "122": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "df0e5ea4-240d-451b-8794-7d2a3ea3babf",
+          "release_mbid": "9ec78eee-a65a-4f37-a732-5dc27272efee",
+          "release_tracks": 1,
+          "title": "No me digas adiós",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2022",
+          "ytmusic": {
+            "browseId": "MPREb_8QlkqLixxyG",
+            "playlistId": "OLAK5uy_m3Ryyln0zg6NrnaHGPvvAuvnNtTTM3sA8",
+            "title": "No me digas adiós",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_m3Ryyln0zg6NrnaHGPvvAuvnNtTTM3sA8",
+            "year": "2022"
+          }
+        },
+        "123": {
+          "candidato": {
+            "browseId": "MPREb_ZtJCPiDeMVU",
+            "playlistId": "OLAK5uy_nt1GtGae65klFV3adIg3_Y4J9V256PQeg",
+            "title": "Nos han robado la primavera",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nt1GtGae65klFV3adIg3_Y4J9V256PQeg",
+            "year": "2022"
+          },
+          "confianza": 0.45,
+          "have": 0,
+          "mbid": "c263012d-26fc-45cb-b71b-f54333ad6c70",
+          "release_mbid": "0c11bc21-063d-42ea-8c69-cfdc3d96b78b",
+          "release_tracks": 2,
+          "title": "Molinos de viento (live)",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2002",
+          "ytmusic": null
+        },
+        "124": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "fbb3328d-1d15-3d1e-ad3c-ea4a5f37b380",
+          "release_mbid": "0adb7d25-05fa-43fc-8167-2f515f7edb1a",
+          "release_tracks": 5,
+          "title": "Mägo de Oz",
+          "tracks": 0,
+          "type": "EP",
+          "year": "1997",
+          "ytmusic": {
+            "browseId": "MPREb_eqvLDu66n7w",
+            "playlistId": "OLAK5uy_lpOSUnmD82yv7BvwV2cyTWUeGYv7IdZEI",
+            "title": "Mägo de Oz",
+            "tracks": null,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lpOSUnmD82yv7BvwV2cyTWUeGYv7IdZEI",
+            "year": "1994"
+          }
+        },
+        "125": {
+          "candidato": {
+            "browseId": "MPREb_MDGXDenfFki",
+            "playlistId": "OLAK5uy_lKj5lCFItJVz8cMt6pd6cd9Y-LPYOiwjs",
+            "title": "Te traeré el horizonte (feat. Ara Malikian)",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lKj5lCFItJVz8cMt6pd6cd9Y-LPYOiwjs",
+            "year": "2019"
+          },
+          "confianza": 0.71,
+          "have": 1,
+          "mbid": "11a7248a-0060-4728-9424-ed328f031d89",
+          "release_mbid": "0df427d4-81ff-4437-a1f7-b2ebb1e8905a",
+          "release_tracks": 1,
+          "title": "Te traeré el horizonte",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2019",
+          "ytmusic": null
+        },
+        "126": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "7bd4d496-0d62-4110-acb2-2916abf578ea",
+          "release_mbid": "88bbf88e-d747-4cd5-8318-0e32b1898f9a",
+          "release_tracks": 1,
+          "title": "Tu madre es una cabra",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2020",
+          "ytmusic": {
+            "browseId": "MPREb_p2eIZeFBmDx",
+            "playlistId": "OLAK5uy_kPYPUU3fno4z0Xyzqit0tQ2iQWLlwKzmA",
+            "title": "Tu madre es una cabra",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kPYPUU3fno4z0Xyzqit0tQ2iQWLlwKzmA",
+            "year": "2021"
+          }
+        },
+        "45": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "3a26d12a-aa74-39fb-adf4-fdf443d56a2b",
+          "release_mbid": "3a6d6a0b-0066-4d22-a7c4-aff3fb8484b6",
+          "release_tracks": 18,
+          "title": "La leyenda de La Mancha",
+          "tracks": 18,
+          "type": "Album",
+          "year": "1998",
+          "ytmusic": {
+            "browseId": "MPREb_0bIQUP4iPSw",
+            "playlistId": "OLAK5uy_ndfe64vKrHTk2f5KybgEM-MAtEGTcxXvU",
+            "title": "La Leyenda De La Mancha",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_ndfe64vKrHTk2f5KybgEM-MAtEGTcxXvU",
+            "year": "1998"
+          }
+        },
+        "46": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "64c2f1ec-b164-3bac-a8ee-76653e3709a6",
+          "release_mbid": "7424bd0c-b87c-4788-b626-319a9cf7d609",
+          "release_tracks": 12,
+          "title": "Gaia",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2003",
+          "ytmusic": {
+            "browseId": "MPREb_7Xuiia0Kg7o",
+            "playlistId": "OLAK5uy_m09faPA7lkzNJTktZA5EbqkZZVVvoRrJo",
+            "title": "Gaia",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_m09faPA7lkzNJTktZA5EbqkZZVVvoRrJo",
+            "year": "2003"
+          }
+        },
+        "47": {
+          "confianza": 1.0,
+          "have": 14,
+          "mbid": "e267323e-2db7-3be2-845b-4b0a2f04387a",
+          "release_mbid": "3ee02662-5791-4d89-83e8-a79b9c954824",
+          "release_tracks": 14,
+          "title": "Jesús de Chamberí",
+          "tracks": 14,
+          "type": "Album",
+          "year": "1996",
+          "ytmusic": {
+            "browseId": "MPREb_t1JKhaN3T7l",
+            "playlistId": "OLAK5uy_mcE1Wu7QN5ZetKYnyGF79rk4wh2B6rLwc",
+            "title": "Jesús De Chamberí",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mcE1Wu7QN5ZetKYnyGF79rk4wh2B6rLwc",
+            "year": "1996"
+          }
+        },
+        "48": {
+          "confianza": 1.0,
+          "have": 17,
+          "mbid": "ce0df290-d6d0-3c59-b98f-2f6c32eae874",
+          "release_mbid": "c47ef965-8222-4cd9-93c4-7aa1c48f5392",
+          "release_tracks": 20,
+          "title": "Finisterra",
+          "tracks": 20,
+          "type": "Album",
+          "year": "2000",
+          "ytmusic": {
+            "browseId": "MPREb_qj0EkSVpHAe",
+            "playlistId": "OLAK5uy_nuKVGO1oVpgwaIQXo6G5l9yqnmNfe8Sws",
+            "title": "Finisterra",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nuKVGO1oVpgwaIQXo6G5l9yqnmNfe8Sws",
+            "year": "2000"
+          }
+        },
+        "49": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "7479d41c-0915-3e66-9edb-21a2b3075941",
+          "release_mbid": "6d8cd082-ef08-4057-9163-c98538771ccb",
+          "release_tracks": 12,
+          "title": "Belfast",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2004",
+          "ytmusic": {
+            "browseId": "MPREb_I4z2SPEorXN",
+            "playlistId": "OLAK5uy_nw-Yb4j_fpmOyAR8C-w8gUyBKc2jPckEs",
+            "title": "Belfast",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nw-Yb4j_fpmOyAR8C-w8gUyBKc2jPckEs",
+            "year": "2004"
+          }
+        },
+        "50": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "5f0ee26e-ceb3-3c9b-9c02-39c0706fa4f5",
+          "release_mbid": "a7339567-5258-4de8-9027-d5356fb8275a",
+          "release_tracks": 10,
+          "title": "Mägo de Oz",
+          "tracks": 10,
+          "type": "Album",
+          "year": "1994",
+          "ytmusic": {
+            "browseId": "MPREb_dUu9i5Z099V",
+            "playlistId": "OLAK5uy_lsrqWdCJbWnjWy5Qsdc80WXjdZtLkRkoo",
+            "title": "Mägo De Oz",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lsrqWdCJbWnjWy5Qsdc80WXjdZtLkRkoo",
+            "year": "1994"
+          }
+        },
+        "51": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "abf70221-d5d9-4773-9beb-59553350e03c",
+          "release_mbid": "9cdb3b2b-b2a0-4893-b779-4312c4512543",
+          "release_tracks": 10,
+          "title": "Gaia: Epílogo",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_8KrAJeAnNyh",
+            "playlistId": "OLAK5uy_nOCIBpTNJW3vsF6ImKEyRyDOmn1b_9EA0",
+            "title": "Gaia Epilogo",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nOCIBpTNJW3vsF6ImKEyRyDOmn1b_9EA0",
+            "year": "2010"
+          }
+        },
+        "52": {
+          "candidato": {
+            "browseId": "MPREb_MbFto9MAJec",
+            "playlistId": "OLAK5uy_lxjzUfZzJrSMELT7D81P9I91sapyVjiIo",
+            "title": "Gaia III Atlantia",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lxjzUfZzJrSMELT7D81P9I91sapyVjiIo",
+            "year": "2010"
+          },
+          "confianza": 0.62,
+          "have": 13,
+          "mbid": "7bc8d1b4-6d09-3ec2-bf41-ba862bfc0176",
+          "release_mbid": "dbd3527b-0c3a-48ad-957b-a91e48567d59",
+          "release_tracks": 17,
+          "title": "Gaia II: La voz dormida",
+          "tracks": 17,
+          "type": "Album",
+          "year": "2005",
+          "ytmusic": null
+        },
+        "53": {
+          "confianza": 1.0,
+          "have": 13,
+          "mbid": "2fdb20b9-c90c-3178-8623-7f06e3c4d570",
+          "release_mbid": "42fe8a77-820a-4791-8564-d8e3c42b3168",
+          "release_tracks": 13,
+          "title": "La ciudad de los árboles",
+          "tracks": 13,
+          "type": "Album",
+          "year": "2007",
+          "ytmusic": {
+            "browseId": "MPREb_7tnVPjJaBpG",
+            "playlistId": "OLAK5uy_mhzlAZLLg6pWS4W5bl-_tE0U038J_C6UE",
+            "title": "La ciudad de los arboles",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mhzlAZLLg6pWS4W5bl-_tE0U038J_C6UE",
+            "year": "2007"
+          }
+        },
+        "54": {
+          "confianza": 1.0,
+          "have": 13,
+          "mbid": "7761a761-8ae1-48b4-b02d-be2c464645a0",
+          "release_mbid": "4fac726f-2dbe-4915-845a-30e95d92dd2f",
+          "release_tracks": 13,
+          "title": "Hechizos, pócimas y brujería",
+          "tracks": 13,
+          "type": "Album",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_jLYxUzbjUx3",
+            "playlistId": "OLAK5uy_lZZS6JN99yatGAnR0g6Ox3CJ2704_ji0s",
+            "title": "Hechizos, pócimas y brujería",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lZZS6JN99yatGAnR0g6Ox3CJ2704_ji0s",
+            "year": "2012"
+          }
+        },
+        "55": {
+          "confianza": 1.0,
+          "have": 16,
+          "mbid": "43907195-29e2-4834-9f09-37870aefdcc1",
+          "release_mbid": "bc4c5854-75c8-456a-a35e-49121d603230",
+          "release_tracks": 16,
+          "title": "Gaia III: Atlantia",
+          "tracks": 16,
+          "type": "Album",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_MbFto9MAJec",
+            "playlistId": "OLAK5uy_lxjzUfZzJrSMELT7D81P9I91sapyVjiIo",
+            "title": "Gaia III Atlantia",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lxjzUfZzJrSMELT7D81P9I91sapyVjiIo",
+            "year": "2010"
+          }
+        },
+        "56": {
+          "confianza": 1.0,
+          "have": 19,
+          "mbid": "c0cd8a0a-0d08-42ff-8a7f-771c2a8581b0",
+          "release_mbid": "c9ffcbee-fb85-49cf-a458-329237d8c3dd",
+          "release_tracks": 20,
+          "title": "Finisterra: Opera Rock",
+          "tracks": 20,
+          "type": "Album",
+          "year": "2015",
+          "ytmusic": {
+            "browseId": "MPREb_eKYDHeRo7JO",
+            "playlistId": "OLAK5uy_keNNWI2w1G3C-iO3LLRLZcAy2JCExfiGk",
+            "title": "Finisterra Ópera Rock",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_keNNWI2w1G3C-iO3LLRLZcAy2JCExfiGk",
+            "year": "2015"
+          }
+        },
+        "57": {
+          "confianza": 1.0,
+          "have": 13,
+          "mbid": "16e831ad-25e3-4e81-8dcc-f4a6e3b4421e",
+          "release_mbid": "a51049b8-c4c6-4a74-99f2-03fd97301a27",
+          "release_tracks": 13,
+          "title": "Ilussia",
+          "tracks": 13,
+          "type": "Album",
+          "year": "2014",
+          "ytmusic": {
+            "browseId": "MPREb_JnCCRQhtpWn",
+            "playlistId": "OLAK5uy_n1vXqLAXCbMcp6pRBrcgLvYqepjkQzV7E",
+            "title": "Ilussia",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_n1vXqLAXCbMcp6pRBrcgLvYqepjkQzV7E",
+            "year": "2014"
+          }
+        },
+        "58": {
+          "confianza": 1.0,
+          "have": 5,
+          "mbid": "30d019a3-28c4-4e65-a311-051c9a2d8cbf",
+          "release_mbid": "cf8757fc-9234-411d-834f-39b9521a833e",
+          "release_tracks": 18,
+          "title": "Ira Dei",
+          "tracks": 18,
+          "type": "Album",
+          "year": "2019",
+          "ytmusic": {
+            "browseId": "MPREb_RoGXLWIPpaF",
+            "playlistId": "OLAK5uy_nVfu9Vz8D-JP33XW2wYIW2AftKGu1mDOE",
+            "title": "Ira Dei",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nVfu9Vz8D-JP33XW2wYIW2AftKGu1mDOE",
+            "year": "2019"
+          }
+        },
+        "59": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "2ecb9d86-4c3a-4a22-9a74-cb23ae221e17",
+          "release_mbid": "1956e5d3-25d1-46ca-92f7-dfbefe49ad9a",
+          "release_tracks": 15,
+          "title": "Bandera negra",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2021",
+          "ytmusic": {
+            "browseId": "MPREb_ku3tUuIgrdQ",
+            "playlistId": "OLAK5uy_mISIldi6Iz9_NsG8qoJuvszzKbYxrpuVk",
+            "title": "Bandera Negra",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mISIldi6Iz9_NsG8qoJuvszzKbYxrpuVk",
+            "year": "2021"
+          }
+        },
+        "60": {
+          "confianza": 1.0,
+          "have": 9,
+          "mbid": "0af334d4-27df-49b8-a81e-ef554019e70e",
+          "release_mbid": "4ae079e5-5a87-4713-af6c-f32d3fbbfd7d",
+          "release_tracks": 27,
+          "title": "Alicia en el Metalverso",
+          "tracks": 27,
+          "type": "Album",
+          "year": "2024",
+          "ytmusic": {
+            "browseId": "MPREb_gDMjs9yt84Q",
+            "playlistId": "OLAK5uy_kuHCqFZUvjIEVV5eZmBPplsCb2-sJzJ6s",
+            "title": "Alicia en el Metalverso",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kuHCqFZUvjIEVV5eZmBPplsCb2-sJzJ6s",
+            "year": "2024"
+          }
+        },
+        "61": {
+          "candidato": {
+            "browseId": "MPREb_exwnXYAwhVU",
+            "playlistId": "OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "title": "La cantiga de las brujas",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lgR2odueewfNlc-jTzHZP_zATg1p5Aws8",
+            "year": "2019"
+          },
+          "confianza": 0.67,
+          "have": 15,
+          "mbid": "e8c779c7-62d0-4b5a-b435-4a38448189cc",
+          "release_mbid": "74e0f470-bf6c-4d41-b70d-2a0e44658a57",
+          "release_tracks": 15,
+          "title": "Malicia: La noche de las brujas",
+          "tracks": 15,
+          "type": "Album",
+          "year": "2025",
+          "ytmusic": null
+        },
+        "94": {
+          "candidato": {
+            "browseId": "MPREb_Kb5fs5pTZjF",
+            "playlistId": "OLAK5uy_nZJ6igVTtZ2KLiUXwV5MUXf3Yyw-86kAY",
+            "title": "La tierra de nunca jamás",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nZJ6igVTtZ2KLiUXwV5MUXf3Yyw-86kAY",
+            "year": "2025"
+          },
+          "confianza": 0.44,
+          "have": 0,
+          "mbid": "75cc08ef-c9c8-3cc3-a986-19191141327b",
+          "release_mbid": "76b98066-6e20-4534-a408-7475806fcdb0",
+          "release_tracks": 2,
+          "title": "El que quiera entender... que entienda",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2000",
+          "ytmusic": null
+        },
+        "95": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "2b5499fe-cf26-37a2-9abb-681606d1935a",
+          "release_mbid": "1a87c101-f549-4fc5-840e-17f4c6207b73",
+          "release_tracks": 2,
+          "title": "La danza del fuego",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2001",
+          "ytmusic": {
+            "browseId": "MPREb_YGqCrxPyxYG",
+            "playlistId": "OLAK5uy_n3-TumT_jJVgXNSSCJMcRIxP64ElrUG60",
+            "title": "La danza del fuego",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_n3-TumT_jJVgXNSSCJMcRIxP64ElrUG60",
+            "year": "2001"
+          }
+        },
+        "96": {
+          "candidato": {
+            "browseId": "MPREb_J4ldKqNji0C",
+            "playlistId": "OLAK5uy_kWOEn7fwsPpK8pSwRBKU7K46K7O8LWgwk",
+            "title": "Mosqueteros - En Español",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kWOEn7fwsPpK8pSwRBKU7K46K7O8LWgwk",
+            "year": "2025"
+          },
+          "confianza": 0.47,
+          "have": 0,
+          "mbid": "2ed6a159-91ee-30b9-bd63-356f73b0d64f",
+          "release_mbid": "e20d6059-167e-42b8-a6d7-a410574474f7",
+          "release_tracks": 2,
+          "title": "Resacosix en Hispania",
+          "tracks": 0,
+          "type": "Single",
+          "year": "1999",
+          "ytmusic": null
+        },
+        "97": {
+          "confianza": 0.87,
+          "have": 1,
+          "mbid": "fc817950-b85d-3b03-930c-e551b249b887",
+          "release_mbid": "ac452503-e7ed-45bf-893f-773a6e8d8bfd",
+          "release_tracks": 2,
+          "title": "Fiesta pagana",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2000",
+          "ytmusic": {
+            "browseId": "MPREb_y6NjcuycMr3",
+            "playlistId": "OLAK5uy_muwWKJU-4VFk_RU3bSbaRTsorgqxtHYyk",
+            "title": "Fiesta pagana 2.0",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_muwWKJU-4VFk_RU3bSbaRTsorgqxtHYyk",
+            "year": "2013"
+          }
+        },
+        "98": {
+          "candidato": {
+            "browseId": "MPREb_ZZPSihiRDMI",
+            "playlistId": "OLAK5uy_kbf1Y2wzMsrLy0HY7M618xrZXenlR9AMU",
+            "title": "El Vals de las Almas Rotas",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kbf1Y2wzMsrLy0HY7M618xrZXenlR9AMU",
+            "year": "2025"
+          },
+          "confianza": 0.46,
+          "have": 0,
+          "mbid": "338a2bea-43af-3f39-b234-e72def322522",
+          "release_mbid": "481dc539-95ab-436c-a2a7-7c0f97c03acd",
+          "release_tracks": 2,
+          "title": "Feliz Navidad ¡¡Cabrones!!",
+          "tracks": 0,
+          "type": "Single",
+          "year": "1998",
+          "ytmusic": null
+        },
+        "99": {
+          "confianza": 1.0,
+          "have": 3,
+          "mbid": "11069c60-3095-395e-9c0c-83d36524107f",
+          "release_mbid": "6b45ebcc-45aa-41fa-8d28-50f10e4d3e72",
+          "release_tracks": 3,
+          "title": "La posada de los muertos",
+          "tracks": 3,
+          "type": "Single",
+          "year": "2005",
+          "ytmusic": {
+            "browseId": "MPREb_5o3glVaDZTC",
+            "playlistId": "OLAK5uy_kvwxwy_krSdJn_PgfxMBVM6wuymwhkams",
+            "title": "La posada de los muertos",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kvwxwy_krSdJn_PgfxMBVM6wuymwhkams",
+            "year": "2005"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 5,
+        "mbid": "fa3b825f-7c85-4377-b393-d28a2016e293",
+        "name": "Mägo de Oz",
+        "path": "/media/music/Mägo de Oz"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_CmOY2PP7JWd",
+          "playlistId": "OLAK5uy_nJpRQmkX3X8YAxiTz7eUwkD8ISa6HZ1pg",
+          "title": "Malicia",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nJpRQmkX3X8YAxiTz7eUwkD8ISa6HZ1pg",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_RnES1R3EdnI",
+          "playlistId": "OLAK5uy_lxKF_fWkjUOnIWO-qVtV-m_2mS0ZyHwSU",
+          "title": "Love and Oz, Vol. 2",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lxKF_fWkjUOnIWO-qVtV-m_2mS0ZyHwSU",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_DLzU5fH6RYR",
+          "playlistId": "OLAK5uy_mjR4eF7rqlbsdmYldP-fu2ugSN2iY-yi0",
+          "title": "Celtic Land",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mjR4eF7rqlbsdmYldP-fu2ugSN2iY-yi0",
+          "year": "2013"
+        },
+        {
+          "browseId": "MPREb_JYBhjoIhkjz",
+          "playlistId": "OLAK5uy_k88qKatL5XIFWoE0XN6hP3EDfb8WhFNNg",
+          "title": "Celtic Land of Oz",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k88qKatL5XIFWoE0XN6hP3EDfb8WhFNNg",
+          "year": "2013"
+        },
+        {
+          "browseId": "MPREb_Ty0LCx4VNOf",
+          "playlistId": "OLAK5uy_mmyJEUDx9QpNObHha3LKiSsxkEB8jcpfs",
+          "title": "Gaia II",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mmyJEUDx9QpNObHha3LKiSsxkEB8jcpfs",
+          "year": "2005"
+        },
+        {
+          "browseId": "MPREb_MLLxwbQuMVW",
+          "playlistId": "OLAK5uy_nh6qQPTFdoB2MktEvkT1ZCH9OGwllAzeM",
+          "title": "Rarezas",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nh6qQPTFdoB2MktEvkT1ZCH9OGwllAzeM",
+          "year": "2006"
+        },
+        {
+          "browseId": "MPREb_DuYpvr3Rr6S",
+          "playlistId": "OLAK5uy_mgQU-zLXSikoNWJqWOYX0aFzYTk0bKOGk",
+          "title": "La noche celta",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mgQU-zLXSikoNWJqWOYX0aFzYTk0bKOGk",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_QAjR2sjIhfd",
+          "playlistId": "OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+          "title": "La ruta de los sordos",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kQuQ8eHYGtbwiMXT7bkBXxTOpKxuE523A",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_J4ldKqNji0C",
+          "playlistId": "OLAK5uy_kWOEn7fwsPpK8pSwRBKU7K46K7O8LWgwk",
+          "title": "Mosqueteros - En Español",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kWOEn7fwsPpK8pSwRBKU7K46K7O8LWgwk",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_Kb5fs5pTZjF",
+          "playlistId": "OLAK5uy_nZJ6igVTtZ2KLiUXwV5MUXf3Yyw-86kAY",
+          "title": "La tierra de nunca jamás",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nZJ6igVTtZ2KLiUXwV5MUXf3Yyw-86kAY",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_ZZPSihiRDMI",
+          "playlistId": "OLAK5uy_kbf1Y2wzMsrLy0HY7M618xrZXenlR9AMU",
+          "title": "El Vals de las Almas Rotas",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kbf1Y2wzMsrLy0HY7M618xrZXenlR9AMU",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_hualp8s2eDG",
+          "playlistId": "OLAK5uy_nKvexWGGNVFMs7LCd-v7uGbBPamhQSDR8",
+          "title": "Mosqueteros",
+          "tracks": null,
+          "type": "EP",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nKvexWGGNVFMs7LCd-v7uGbBPamhQSDR8",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_SyGh9Zkke93",
+          "playlistId": "OLAK5uy_ko5cz2_2o3Jfq3tF_DtydLJ-yOS_ranxE",
+          "title": "Mosqueteros",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_ko5cz2_2o3Jfq3tF_DtydLJ-yOS_ranxE",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_1OFygaDTfhZ",
+          "playlistId": "OLAK5uy_m_VZNjsNsosNX9lWoWC7sXwgtqPC-yClk",
+          "title": "Luna de sangre",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_m_VZNjsNsosNX9lWoWC7sXwgtqPC-yClk",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_WMXFnm28pUR",
+          "playlistId": "OLAK5uy_lmM0GJ-sPwkwz7diy6NkXYMGUgiyrkPMc",
+          "title": "Seremos huracán",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lmM0GJ-sPwkwz7diy6NkXYMGUgiyrkPMc",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_g0DOsmVzHxE",
+          "playlistId": "OLAK5uy_mKvtpK9Rx5gJyBeOsAeyRp--M9cwI2Z3o",
+          "title": "El sombrerero loco",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mKvtpK9Rx5gJyBeOsAeyRp--M9cwI2Z3o",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_ZtJCPiDeMVU",
+          "playlistId": "OLAK5uy_nt1GtGae65klFV3adIg3_Y4J9V256PQeg",
+          "title": "Nos han robado la primavera",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nt1GtGae65klFV3adIg3_Y4J9V256PQeg",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_Ik1hRhe7Tg7",
+          "playlistId": "OLAK5uy_mpv7KlnD76yBVpsCAJZ-rc9bAsQVs2mew",
+          "title": "Noche de Halloween",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mpv7KlnD76yBVpsCAJZ-rc9bAsQVs2mew",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_MDGXDenfFki",
+          "playlistId": "OLAK5uy_lKj5lCFItJVz8cMt6pd6cd9Y-LPYOiwjs",
+          "title": "Te traeré el horizonte (feat. Ara Malikian)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lKj5lCFItJVz8cMt6pd6cd9Y-LPYOiwjs",
+          "year": "2019"
+        },
+        {
+          "browseId": "MPREb_BtSJy13Ncaz",
+          "playlistId": "OLAK5uy_kfxBsXVphX5lHjW2nWipeI4pUwTJgvKXU",
+          "title": "Demos EP",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kfxBsXVphX5lHjW2nWipeI4pUwTJgvKXU",
+          "year": "2016"
+        },
+        {
+          "browseId": "MPREb_Z5Mv8mxC2gR",
+          "playlistId": "OLAK5uy_kpi0INFK9-ZqG3PIn1DG6NDTSUFj7D3vI",
+          "title": "Cadaveria",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kpi0INFK9-ZqG3PIn1DG6NDTSUFj7D3vI",
+          "year": "2014"
+        },
+        {
+          "browseId": "MPREb_g5qhDcRYWHo",
+          "playlistId": "OLAK5uy_nQs5RIek3rpnQaK8jp-n_0mYSU2qcce1M",
+          "title": "Pagan party",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nQs5RIek3rpnQaK8jp-n_0mYSU2qcce1M",
+          "year": "2014"
+        },
+        {
+          "browseId": "MPREb_40I0JzNqHnD",
+          "playlistId": "OLAK5uy_mG7lWsSLD1NW4agZM_pBfHKOmx8VORv5Y",
+          "title": "Y ahora voy a salir [Ranxeira] (DMD single)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mG7lWsSLD1NW4agZM_pBfHKOmx8VORv5Y",
+          "year": "2007"
+        },
+        {
+          "browseId": "MPREb_zHCUkufntXu",
+          "playlistId": "OLAK5uy_kBwt2vea3YLsWrsqS5-LYyCecPgcAGMmM",
+          "title": "La cantata del diablo (Live Arena Ciudad de México el 6 de mayo de 2017)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kBwt2vea3YLsWrsqS5-LYyCecPgcAGMmM",
+          "year": "2017"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UC1xcnrpcF59FWWELtZvJTdg",
+        "error": null,
+        "name": "Mägo de Oz",
+        "url": "https://music.youtube.com/channel/UC1xcnrpcF59FWWELtZvJTdg"
+      }
+    },
+    "7": {
+      "albums": {
+        "127": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "e68308ff-8832-495c-8a8b-50884e30db3d",
+          "release_mbid": "4f14a9de-b85e-4f95-b954-b766c6c79387",
+          "release_tracks": 1,
+          "title": "Eme",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_SAhdytdplx7",
+            "playlistId": "OLAK5uy_kvH17EO0yAlOElB5-R5HobnyQwy_Vky1o",
+            "title": "Eme",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kvH17EO0yAlOElB5-R5HobnyQwy_Vky1o",
+            "year": "2012"
+          }
+        },
+        "128": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "07d69334-df44-4537-b554-cc6c1131fd76",
+          "release_mbid": "f6b9f86e-1814-49d5-a9d2-5e8b199090bf",
+          "release_tracks": 1,
+          "title": "Sixteen",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2015",
+          "ytmusic": {
+            "browseId": "MPREb_7GqyjjSrWK6",
+            "playlistId": "OLAK5uy_kMKRk2HuS_AHhjSt_tIJkVs3kIks2fdYs",
+            "title": "Sixteen",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kMKRk2HuS_AHhjSt_tIJkVs3kIks2fdYs",
+            "year": "2015"
+          }
+        },
+        "129": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "adcb782b-226b-4436-8d76-e553f851bacb",
+          "release_mbid": "bf8f87fe-65b2-4aee-b7b4-33e690ad737a",
+          "release_tracks": 1,
+          "title": "La llamada",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2017",
+          "ytmusic": {
+            "browseId": "MPREb_qJV50JhpwUy",
+            "playlistId": "OLAK5uy_l-TTwU-gpfj5EyPN-rcGZJzx4qzofSiwg",
+            "title": "La Llamada",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l-TTwU-gpfj5EyPN-rcGZJzx4qzofSiwg",
+            "year": "2017"
+          }
+        },
+        "130": {
+          "candidato": {
+            "browseId": "MPREb_PtfA5tHlJ7H",
+            "playlistId": "OLAK5uy_lXdHvCTcxhT-S-mGBrMp3qURorEh5XoOs",
+            "title": "Madrid Nuclear - En Directo",
+            "tracks": 22,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lXdHvCTcxhT-S-mGBrMp3qURorEh5XoOs",
+            "year": "2020"
+          },
+          "confianza": 0.72,
+          "have": 19,
+          "mbid": "5cf40575-fb03-4cd5-8a6f-c0fb7e30c4b4",
+          "release_mbid": "3abd7520-7b56-4abb-b3eb-8025a11afe0f",
+          "release_tracks": 22,
+          "title": "Madrid nuclear",
+          "tracks": 22,
+          "type": "Album",
+          "year": "2020",
+          "ytmusic": null
+        },
+        "131": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "1ec95139-6dce-4ff0-a625-0dada6228b7c",
+          "release_mbid": "8ab365e3-70ba-485b-ac36-e5e20de8ce2c",
+          "release_tracks": 1,
+          "title": "Anticiclón",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_Bc2nJBNly2C",
+            "playlistId": "OLAK5uy_mVLws4xvsVDza5ntnGB-OO80tzy-NLmNA",
+            "title": "Anticiclón",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mVLws4xvsVDza5ntnGB-OO80tzy-NLmNA",
+            "year": "2012"
+          }
+        },
+        "132": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "3400f6a6-8158-48e7-b7fb-7a30fe90cab4",
+          "release_mbid": "7f15b533-4a30-4e62-9248-0547ab2902e4",
+          "release_tracks": 1,
+          "title": "Jaula de oro",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2023",
+          "ytmusic": {
+            "browseId": "MPREb_lMVufcnGaGy",
+            "playlistId": "OLAK5uy_k1PZpfdygzliAYACSxn7CimBKIdbd3frg",
+            "title": "Jaula de Oro",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k1PZpfdygzliAYACSxn7CimBKIdbd3frg",
+            "year": "2023"
+          }
+        },
+        "133": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "ab042686-5f22-4d39-9cde-abc7a441be01",
+          "release_mbid": "71e8f6ad-134c-45b2-8664-92e4ac474e63",
+          "release_tracks": 1,
+          "title": "Partido a Partido",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2020",
+          "ytmusic": {
+            "browseId": "MPREb_rzNcHFuuUZN",
+            "playlistId": "OLAK5uy_nKcrerK2tmkgr0AAfWhZeNzRbYMcqveds",
+            "title": "Partido a Partido",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nKcrerK2tmkgr0AAfWhZeNzRbYMcqveds",
+            "year": "2020"
+          }
+        },
+        "63": {
+          "confianza": 1.0,
+          "have": 14,
+          "mbid": "dfb5b4ca-1765-4f3e-981a-062809b0704a",
+          "release_mbid": "b56b18df-d992-4771-9962-774687a0ef21",
+          "release_tracks": 14,
+          "title": "Gigante",
+          "tracks": 14,
+          "type": "Album",
+          "year": "2025",
+          "ytmusic": {
+            "browseId": "MPREb_IbgBd7uqMHA",
+            "playlistId": "OLAK5uy_kLkuexp90KNByMtzVJFfOljDyfy7WdMbA",
+            "title": "Gigante",
+            "tracks": 14,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kLkuexp90KNByMtzVJFfOljDyfy7WdMbA",
+            "year": "2025"
+          }
+        },
+        "64": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "2b414462-93e9-4eba-ad6d-1b1e4f8c60ba",
+          "release_mbid": "0b931c98-64c8-4e3c-92a2-aa4d1265fcda",
+          "release_tracks": 13,
+          "title": "Diciembre",
+          "tracks": 0,
+          "type": "Album",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_8UdBIZOXBBD",
+            "playlistId": "OLAK5uy_lg08Up_heYk7GAYa1GuwwfTuSfLCMDiQQ",
+            "title": "Diciembre",
+            "tracks": 13,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lg08Up_heYk7GAYa1GuwwfTuSfLCMDiQQ",
+            "year": "2012"
+          }
+        },
+        "65": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "b0ee2c16-da9e-4577-8ed2-03ea4f101e46",
+          "release_mbid": "0537b7bb-a52f-4642-8b69-cebeafbe978f",
+          "release_tracks": 13,
+          "title": "Pólvora",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2014",
+          "ytmusic": {
+            "browseId": "MPREb_L6Kv4Tk50rY",
+            "playlistId": "OLAK5uy_kTEd7tpeIPigzyiXQzUGjG-ZtHKimxaZo",
+            "title": "Polvora",
+            "tracks": 13,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kTEd7tpeIPigzyiXQzUGjG-ZtHKimxaZo",
+            "year": "2014"
+          }
+        },
+        "66": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "fa2f81dc-ab51-4671-a24c-433b2f44d077",
+          "release_mbid": "cc3562ce-9493-4621-aed8-0799eafaec21",
+          "release_tracks": 12,
+          "title": "Monstruos",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2016",
+          "ytmusic": {
+            "browseId": "MPREb_XbbMbXPZSg9",
+            "playlistId": "OLAK5uy_lzbjzXFzqn6x_UHHGj1nFPgE5gC4bFUw8",
+            "title": "Monstruos",
+            "tracks": 12,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lzbjzXFzqn6x_UHHGj1nFPgE5gC4bFUw8",
+            "year": "2016"
+          }
+        },
+        "67": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "25f2c264-c5cd-43fc-b92c-50ccb640cf28",
+          "release_mbid": "2c188348-95ab-49a0-a295-87d56891c483",
+          "release_tracks": 12,
+          "title": "Nuclear",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2019",
+          "ytmusic": {
+            "browseId": "MPREb_cqdOJ6UkSyh",
+            "playlistId": "OLAK5uy_kF9EfyI4t7KiBHj2DYT9RiEsIQz0A6ilA",
+            "title": "Nuclear",
+            "tracks": 12,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kF9EfyI4t7KiBHj2DYT9RiEsIQz0A6ilA",
+            "year": "2019"
+          }
+        },
+        "68": {
+          "confianza": 1.0,
+          "have": 14,
+          "mbid": "818db2ff-ef9e-48cb-98d0-313ff855190d",
+          "release_mbid": "071c2b2c-7da9-4030-af11-84583140246a",
+          "release_tracks": 14,
+          "title": "Cuando te muerdes el labio",
+          "tracks": 14,
+          "type": "Album",
+          "year": "2021",
+          "ytmusic": {
+            "browseId": "MPREb_eKssHItA6jm",
+            "playlistId": "OLAK5uy_l5MAAxisjUJ5eSkO2oogXTWedZixwGG2o",
+            "title": "Cuando Te Muerdes el Labio",
+            "tracks": 14,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l5MAAxisjUJ5eSkO2oogXTWedZixwGG2o",
+            "year": "2021"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 7,
+        "mbid": "abe0a421-66ed-4401-9144-1e9aa832ed24",
+        "name": "Leiva",
+        "path": "/media/music/Leiva"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_PtfA5tHlJ7H",
+          "playlistId": "OLAK5uy_lXdHvCTcxhT-S-mGBrMp3qURorEh5XoOs",
+          "title": "Madrid Nuclear - En Directo",
+          "tracks": 22,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lXdHvCTcxhT-S-mGBrMp3qURorEh5XoOs",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_6Lh96fHZitS",
+          "playlistId": "OLAK5uy_ls8x5qd5M0F4VRzV88AAxsV9GKD2kW4no",
+          "title": "Hasta que me quede sin voz",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_ls8x5qd5M0F4VRzV88AAxsV9GKD2kW4no",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_1lV3VvUE8et",
+          "playlistId": "OLAK5uy_m1T-JNtV-XhbLFz2Fply_l3wxKHBmTQlU",
+          "title": "Caída Libre (feat. Robe)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_m1T-JNtV-XhbLFz2Fply_l3wxKHBmTQlU",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_CSEfM8ROoJ2",
+          "playlistId": "OLAK5uy_ntKUaSpxG2T9b60WoZWnKYhBK8pYX2lyU",
+          "title": "El Polvo de los Días Raros",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_ntKUaSpxG2T9b60WoZWnKYhBK8pYX2lyU",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_8RojzkT1gTc",
+          "playlistId": "OLAK5uy_l1XN9Jo809o4NJfNXSUX8biI4IXum-PfQ",
+          "title": "Ángulo Muerto",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_l1XN9Jo809o4NJfNXSUX8biI4IXum-PfQ",
+          "year": "2025"
+        },
+        {
+          "browseId": "MPREb_LPNkuSu8fqY",
+          "playlistId": "OLAK5uy_nBn9uojMgucgloP2bWo9byb8NyjdU2oKE",
+          "title": "Bajo Presión",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nBn9uojMgucgloP2bWo9byb8NyjdU2oKE",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_BpvfgV9Is38",
+          "playlistId": "OLAK5uy_kRNAW9z1nPzL5TPZLqMckcXAjCAgxoSuQ",
+          "title": "Gigante",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kRNAW9z1nPzL5TPZLqMckcXAjCAgxoSuQ",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_7x36C4r8I2I",
+          "playlistId": "OLAK5uy_k4kztTIY_uYKSa-IFC6ra4Ek1ZwE-NgAw",
+          "title": "El Bandido Medina (De la serie original de Prime Video, Medina: El Estafador de Famosos)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k4kztTIY_uYKSa-IFC6ra4Ek1ZwE-NgAw",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_yP3DEbK9kLk",
+          "playlistId": "OLAK5uy_kp09cHiqjwNallEEvW0gDis9_JwsEJYro",
+          "title": "La Mordida del Gran Pitbull Cruz",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kp09cHiqjwNallEEvW0gDis9_JwsEJYro",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_MT4GmB4Fqou",
+          "playlistId": "OLAK5uy_nWIjsrFOWd7U1W2k57MvdWhL3s3lzwceA",
+          "title": "Sashimi",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nWIjsrFOWd7U1W2k57MvdWhL3s3lzwceA",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_bGoPeFbRYA2",
+          "playlistId": "OLAK5uy_k-BWxL4TCk1KNqloy-ounAPMdnD2uiyoc",
+          "title": "OK",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k-BWxL4TCk1KNqloy-ounAPMdnD2uiyoc",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_35vlRmMMWmz",
+          "playlistId": "OLAK5uy_lCoNh_WWDbvS0l-YRT865XxoJFnofQsmA",
+          "title": "Lo Siento",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lCoNh_WWDbvS0l-YRT865XxoJFnofQsmA",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_VKejC40khiE",
+          "playlistId": "OLAK5uy_n29iOtndAn62owg4-kV09ElPZqg28cjvI",
+          "title": "Flecha",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_n29iOtndAn62owg4-kV09ElPZqg28cjvI",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_RwJXuwPgOZ6",
+          "playlistId": "OLAK5uy_nLOVJD2V-_YfLQN3rc0h-BTKM2lXQb9CA",
+          "title": "Stranger Things",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nLOVJD2V-_YfLQN3rc0h-BTKM2lXQb9CA",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_uOSwdc2a1Yb",
+          "playlistId": "OLAK5uy_koew6rGs9ZYLc8N1wOW7loF2ryrD2jY3E",
+          "title": "Iceberg",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_koew6rGs9ZYLc8N1wOW7loF2ryrD2jY3E",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_wCSksLE6R56",
+          "playlistId": "OLAK5uy_mvPQQ7heTc8vZezQx65YtXttBcssy8z_E",
+          "title": "Histéricos (feat. Ximena Sariñana)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mvPQQ7heTc8vZezQx65YtXttBcssy8z_E",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_zbLOStlmESI",
+          "playlistId": "OLAK5uy_mBSZGWykG6ZgP2k9HQizdThvzICZ8si8A",
+          "title": "Solaris",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mBSZGWykG6ZgP2k9HQizdThvzICZ8si8A",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_0IO0JMs871u",
+          "playlistId": "OLAK5uy_mMscSlR92fykvUGRyQCfcGsHXmqQv7WHU",
+          "title": "Mundo de Cristal",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mMscSlR92fykvUGRyQCfcGsHXmqQv7WHU",
+          "year": "2021"
+        },
+        {
+          "browseId": "MPREb_Y9PAG6dxXeF",
+          "playlistId": "OLAK5uy_nwYl2hbpBQzX8bBxA4aCT0VGNLmmVuyMg",
+          "title": "Baila Conmigo [Feat. Leiva] (En Directo Desde Madrid)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nwYl2hbpBQzX8bBxA4aCT0VGNLmmVuyMg",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_dL8yDYVmLZK",
+          "playlistId": "OLAK5uy_k2W06PIhzbPHJg7AGkNx61HCnL3uIuOVE",
+          "title": "Nunca Debiste Cruzar el Mississippi",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k2W06PIhzbPHJg7AGkNx61HCnL3uIuOVE",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_QHS274knAu5",
+          "playlistId": "OLAK5uy_lOJg1eOmyW7Wa_16fExodKwI4r87yHuLc",
+          "title": "La Estación Eterna",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lOJg1eOmyW7Wa_16fExodKwI4r87yHuLc",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_aiaDHlw0nAR",
+          "playlistId": "OLAK5uy_lPNP1lKVSfnSyQoIeiFTPs_j0WHZSFbbE",
+          "title": "Mi Pequeño Chernóbil",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lPNP1lKVSfnSyQoIeiFTPs_j0WHZSFbbE",
+          "year": "2020"
+        },
+        {
+          "browseId": "MPREb_CyWkL8qb9JF",
+          "playlistId": "OLAK5uy_nVsFbJGhRODq_Qk7Od6XZRAEyBvuI2AYc",
+          "title": "Mirada Perdida",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nVsFbJGhRODq_Qk7Od6XZRAEyBvuI2AYc",
+          "year": "2014"
+        },
+        {
+          "browseId": "MPREb_u8XQeoDg1Pa",
+          "playlistId": "OLAK5uy_n4ojVEBxXiZb4khUcWH1kyqrXGqJrXHkE",
+          "title": "Terriblemente Cruel",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_n4ojVEBxXiZb4khUcWH1kyqrXGqJrXHkE",
+          "year": "2013"
+        },
+        {
+          "browseId": "MPREb_ktFdHQMUfMF",
+          "playlistId": "OLAK5uy_nXe10dRj1VymaB_upkmpdfi_HhqVoJ2sY",
+          "title": "Afuera en la Ciudad",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nXe10dRj1VymaB_upkmpdfi_HhqVoJ2sY",
+          "year": "2013"
+        },
+        {
+          "browseId": "MPREb_JmYA5RDGMOz",
+          "playlistId": "OLAK5uy_nqAiMIX40O1akbTeS6mSrzoEGeXG6EWLc",
+          "title": "Rock de Europa",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nqAiMIX40O1akbTeS6mSrzoEGeXG6EWLc",
+          "year": "2013"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UCVY2na9iDAShVRRKWYMC10g",
+        "error": null,
+        "name": "Leiva",
+        "url": "https://music.youtube.com/channel/UCVY2na9iDAShVRRKWYMC10g"
+      }
+    },
+    "8": {
+      "albums": {
+        "134": {
+          "candidato": {
+            "browseId": "MPREb_oe5ceeLsqf3",
+            "playlistId": "OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+            "title": "Momentos",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+            "year": "2017"
+          },
+          "confianza": 0.38,
+          "have": 0,
+          "mbid": "5a7d37e8-4240-3fb1-abed-aca1bfbc187c",
+          "release_mbid": "755dd5b9-04d6-4529-a8a3-8bc0d3b1b657",
+          "release_tracks": 5,
+          "title": "Demon 97",
+          "tracks": 0,
+          "type": "EP",
+          "year": "1997",
+          "ytmusic": null
+        },
+        "135": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "d4e136db-6b7e-3779-9f04-be2160ced928",
+          "release_mbid": "af365b89-642b-463c-a4ff-6f6d8c2cf7f6",
+          "release_tracks": 34,
+          "title": "Directo a la luz",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2006",
+          "ytmusic": {
+            "browseId": "MPREb_0MKeCyZqfrW",
+            "playlistId": "OLAK5uy_n5tRZUqndjFoiILwvDfzcL5tCe8LLa4Nc",
+            "title": "Directo a la Luz",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_n5tRZUqndjFoiILwvDfzcL5tCe8LLa4Nc",
+            "year": "2006"
+          }
+        },
+        "136": {
+          "candidato": {
+            "browseId": "MPREb_oe5ceeLsqf3",
+            "playlistId": "OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+            "title": "Momentos",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+            "year": "2017"
+          },
+          "confianza": 0.46,
+          "have": 0,
+          "mbid": "f153bf05-cddb-4022-8df2-f90fb6858e05",
+          "release_mbid": "d734477c-3835-4f9d-a14e-3c3e6c0b0c5c",
+          "release_tracks": 1,
+          "title": "Omega",
+          "tracks": 0,
+          "type": "Album",
+          "year": "2012",
+          "ytmusic": null
+        },
+        "137": {
+          "confianza": 1.0,
+          "have": 4,
+          "mbid": "952f1434-f598-422f-b2e9-7b32ae63716f",
+          "release_mbid": "2bc8cdb4-149f-4b64-ad84-dba70fbade0c",
+          "release_tracks": 4,
+          "title": "WarCry Symphonic",
+          "tracks": 4,
+          "type": "EP",
+          "year": "2016",
+          "ytmusic": {
+            "browseId": "MPREb_WOFrBDF8S8N",
+            "playlistId": "OLAK5uy_muUVFBCJANXqpx-feVW7rbaS4kbnP7o64",
+            "title": "Warcry Symphonic",
+            "tracks": 4,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_muUVFBCJANXqpx-feVW7rbaS4kbnP7o64",
+            "year": "2016"
+          }
+        },
+        "138": {
+          "candidato": {
+            "browseId": "MPREb_ipXK97s6MQx",
+            "playlistId": "OLAK5uy_lUWVl3nVq5Nj6oGJv_yiepTmukLEUMql0",
+            "title": "Solo Sé",
+            "tracks": 1,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lUWVl3nVq5Nj6oGJv_yiepTmukLEUMql0",
+            "year": "2022"
+          },
+          "confianza": 0.32,
+          "have": 0,
+          "mbid": "6b4db53b-183e-4a18-80f1-a25eb386de20",
+          "release_mbid": "cf64c069-8689-47f1-b395-890f35844a9c",
+          "release_tracks": 1,
+          "title": "Quiero oirte",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2013",
+          "ytmusic": null
+        },
+        "139": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "f4641ac0-b5a0-49db-bd5d-93c77a9b09af",
+          "release_mbid": "6684f2f4-9a81-45a6-893a-54ba8e5ad18a",
+          "release_tracks": 1,
+          "title": "Rebelde",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2017",
+          "ytmusic": {
+            "browseId": "MPREb_yDwJNWGB93t",
+            "playlistId": "OLAK5uy_mboLz_VspkTCyc7bp_WPlkggET5QGkJ5w",
+            "title": "Rebelde",
+            "tracks": 1,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mboLz_VspkTCyc7bp_WPlkggET5QGkJ5w",
+            "year": "2017"
+          }
+        },
+        "69": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "a55451bf-c21c-38ba-b715-a5b907daa0ab",
+          "release_mbid": "93ad2b2f-86de-418a-99e7-789c33d7086b",
+          "release_tracks": 12,
+          "title": "WarCry",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2002",
+          "ytmusic": {
+            "browseId": "MPREb_uoxEuIoxufu",
+            "playlistId": "OLAK5uy_nLVNIr0fuBnIUPEt59uyItXsNWzqwGhP8",
+            "title": "Warcry",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nLVNIr0fuBnIUPEt59uyItXsNWzqwGhP8",
+            "year": "2002"
+          }
+        },
+        "70": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "42209575-d54b-34d9-8a0e-7a34a8a3d996",
+          "release_mbid": "4de0c942-87b8-4d6e-83be-bb45ab6a6e77",
+          "release_tracks": 10,
+          "title": "Alea Jacta Est",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2004",
+          "ytmusic": {
+            "browseId": "MPREb_LJBKM8BSCFp",
+            "playlistId": "OLAK5uy_l6v0YNncih2M-JdMhZZJhWTqiO2-v1McA",
+            "title": "Alea Jacta Est",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l6v0YNncih2M-JdMhZZJhWTqiO2-v1McA",
+            "year": "2004"
+          }
+        },
+        "71": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "5f304a9f-ef79-3354-a26f-1ade78b29f7f",
+          "release_mbid": "826b97b3-75cf-3b52-b6f8-72dad00be597",
+          "release_tracks": 11,
+          "title": "El sello de los tiempos",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2002",
+          "ytmusic": {
+            "browseId": "MPREb_JNxoAnvZ4Eb",
+            "playlistId": "OLAK5uy_k6ssVw6VNJTAx_J8gia7fiTNAcHLdapOw",
+            "title": "El Sello de los Tiempos",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k6ssVw6VNJTAx_J8gia7fiTNAcHLdapOw",
+            "year": "2002"
+          }
+        },
+        "72": {
+          "confianza": 1.0,
+          "have": 9,
+          "mbid": "770a28c0-40cf-3ff2-863f-27d91119a307",
+          "release_mbid": "db439c8d-ada7-4d7a-aa45-b49251ea7b05",
+          "release_tracks": 10,
+          "title": "¿Dónde está la luz?",
+          "tracks": 9,
+          "type": "Album",
+          "year": "2005",
+          "ytmusic": {
+            "browseId": "MPREb_uce7uv0z63n",
+            "playlistId": "OLAK5uy_lfF46GAPErAc8h3d4-1oGEifWYFzZbCJM",
+            "title": "Dónde Está la Luz",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lfF46GAPErAc8h3d4-1oGEifWYFzZbCJM",
+            "year": "2005"
+          }
+        },
+        "73": {
+          "confianza": 1.0,
+          "have": 11,
+          "mbid": "8c8dd444-67db-3a8e-a04f-72031d15dddb",
+          "release_mbid": "4f7cab1e-58c6-4ee0-a837-302c00ada0a5",
+          "release_tracks": 11,
+          "title": "La quinta esencia",
+          "tracks": 11,
+          "type": "Album",
+          "year": "2006",
+          "ytmusic": {
+            "browseId": "MPREb_KwBMkSTJi4N",
+            "playlistId": "OLAK5uy_muquDqJ8uYeZIcnF6J15BRtMnVfgAnl5g",
+            "title": "La Quinta Esencia",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_muquDqJ8uYeZIcnF6J15BRtMnVfgAnl5g",
+            "year": "2006"
+          }
+        },
+        "74": {
+          "confianza": 1.0,
+          "have": 12,
+          "mbid": "5c8be11c-9427-38d7-9c46-01d294509c74",
+          "release_mbid": "a4e1d873-3054-4614-9542-13452219c295",
+          "release_tracks": 12,
+          "title": "Revolución",
+          "tracks": 12,
+          "type": "Album",
+          "year": "2008",
+          "ytmusic": {
+            "browseId": "MPREb_3mdW8THGLKg",
+            "playlistId": "OLAK5uy_l-xl4yS5DlIbHidubFD37um0gptw_T46g",
+            "title": "Revolución",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_l-xl4yS5DlIbHidubFD37um0gptw_T46g",
+            "year": "2008"
+          }
+        },
+        "75": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "7af1f4c1-cac2-484e-9ef0-ddd7a53b3053",
+          "release_mbid": "d8119ef9-63cd-4517-8e4d-2822ce91d9ba",
+          "release_tracks": 10,
+          "title": "Alfa",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2011",
+          "ytmusic": {
+            "browseId": "MPREb_jAZaPvXX2tE",
+            "playlistId": "OLAK5uy_nSxap2lALNT7mQQPYignytaq9PWJu292I",
+            "title": "Alfa",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nSxap2lALNT7mQQPYignytaq9PWJu292I",
+            "year": "2011"
+          }
+        },
+        "76": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "b0cac758-6eea-4685-a591-a0cce8a77061",
+          "release_mbid": "5239303c-2097-480f-8aef-db34a9b1bf1c",
+          "release_tracks": 10,
+          "title": "Inmortal",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2013",
+          "ytmusic": {
+            "browseId": "MPREb_Ve9x0cxdjRy",
+            "playlistId": "OLAK5uy_nU2hLOmtyHKPdT0cdAePvHcBiIqdg_xNM",
+            "title": "Inmortal",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nU2hLOmtyHKPdT0cdAePvHcBiIqdg_xNM",
+            "year": "2013"
+          }
+        },
+        "77": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "2dccba15-58c4-4114-a433-dbe577fc4f49",
+          "release_mbid": "c3570030-a128-4dc4-aeb2-c35ba7618d40",
+          "release_tracks": 11,
+          "title": "Donde el silencio se rompió...",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2017",
+          "ytmusic": {
+            "browseId": "MPREb_QrUt929RhII",
+            "playlistId": "OLAK5uy_lgXrPfwQFdSbnUZT7PGrRbqZPsK6DVBCA",
+            "title": "Donde el Silencio Se Rompió...",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lgXrPfwQFdSbnUZT7PGrRbqZPsK6DVBCA",
+            "year": "2017"
+          }
+        },
+        "78": {
+          "confianza": 1.0,
+          "have": 9,
+          "mbid": "dd5f39a3-85d0-46cc-bef1-3174e1ba4ee8",
+          "release_mbid": "416c591c-3de4-481d-8386-17497898c786",
+          "release_tracks": 12,
+          "title": "Daimon",
+          "tracks": 9,
+          "type": "Album",
+          "year": "2022",
+          "ytmusic": {
+            "browseId": "MPREb_ub5OMLrt5ve",
+            "playlistId": "OLAK5uy_lwhzTC4U5fjpntk4cZvBMdIp8mFOu9DoA",
+            "title": "Daimon",
+            "tracks": null,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lwhzTC4U5fjpntk4cZvBMdIp8mFOu9DoA",
+            "year": "2022"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 8,
+        "mbid": "c6d1fb87-3dfc-4266-ad6c-a69a143b2b6e",
+        "name": "WarCry",
+        "path": "/media/music/WarCry"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_oe5ceeLsqf3",
+          "playlistId": "OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+          "title": "Momentos",
+          "tracks": null,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mBlBKjdW_BOyz_S5CJ4dXSDHZl7MZE6NY",
+          "year": "2017"
+        },
+        {
+          "browseId": "MPREb_bCsgggokQxJ",
+          "playlistId": "OLAK5uy_mLBUjyMUGwN7gMkeXhyjLsrva9ogh7854",
+          "title": "El hombre en el espejo.",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mLBUjyMUGwN7gMkeXhyjLsrva9ogh7854",
+          "year": "2026"
+        },
+        {
+          "browseId": "MPREb_IwNHy3Mw2Pi",
+          "playlistId": "OLAK5uy_mJRYlHmz3hk47tezn3EAVAO37etx4tRUU",
+          "title": "Lo Siento",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mJRYlHmz3hk47tezn3EAVAO37etx4tRUU",
+          "year": "2026"
+        },
+        {
+          "browseId": "MPREb_6gLCipw8Ksb",
+          "playlistId": "OLAK5uy_mxM-a6wjFlV0brac_6e6qk_UuwLYXgtZA",
+          "title": "Tragedia",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_mxM-a6wjFlV0brac_6e6qk_UuwLYXgtZA",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_vTwuiudzEya",
+          "playlistId": "OLAK5uy_n2CLYbMC30C2C527TnmYfylOkPGLfZqYg",
+          "title": "Las Estrellas",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_n2CLYbMC30C2C527TnmYfylOkPGLfZqYg",
+          "year": "2023"
+        },
+        {
+          "browseId": "MPREb_FYmP97VF7Vb",
+          "playlistId": "OLAK5uy_kEa22IzLIUVi6bfUfkjXkcoerSEnl_LGU",
+          "title": "La Hora de Sufrir",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_kEa22IzLIUVi6bfUfkjXkcoerSEnl_LGU",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_ipXK97s6MQx",
+          "playlistId": "OLAK5uy_lUWVl3nVq5Nj6oGJv_yiepTmukLEUMql0",
+          "title": "Solo Sé",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lUWVl3nVq5Nj6oGJv_yiepTmukLEUMql0",
+          "year": "2022"
+        },
+        {
+          "browseId": "MPREb_yQZ0Brw1ex9",
+          "playlistId": "OLAK5uy_msNFDpj4ccTB2OxoQSrqcKbZpvCfIiT3U",
+          "title": "La Vida En Un Beso",
+          "tracks": 1,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_msNFDpj4ccTB2OxoQSrqcKbZpvCfIiT3U",
+          "year": "2020"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UCvBy_Pa4lF7kJs61kZGFZMQ",
+        "error": null,
+        "name": "Warcry",
+        "url": "https://music.youtube.com/channel/UCvBy_Pa4lF7kJs61kZGFZMQ"
+      }
+    },
+    "9": {
+      "albums": {
+        "140": {
+          "confianza": 0.95,
+          "have": 5,
+          "mbid": "4df617a5-6c08-33ad-b948-9bc3177a5645",
+          "release_mbid": "f6ce25d5-177b-4bdd-8b5f-e920c2811d09",
+          "release_tracks": 10,
+          "title": "Cientocero",
+          "tracks": 10,
+          "type": "EP",
+          "year": "2008",
+          "ytmusic": {
+            "browseId": "MPREb_WsTgDAgiEPg",
+            "playlistId": "OLAK5uy_kqMP-0zNSNEjbj9U5j0Y6Q_Opey84eoIY",
+            "title": "Ciento Cero",
+            "tracks": null,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kqMP-0zNSNEjbj9U5j0Y6Q_Opey84eoIY",
+            "year": "2008"
+          }
+        },
+        "141": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "6e4fe50e-7c8e-4e0d-920b-ef0d7aee42cd",
+          "release_mbid": "9c08f709-427f-47af-9819-5de52a9cfc2c",
+          "release_tracks": 1,
+          "title": "En mis venas",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_uLnwTIKRQqK",
+            "playlistId": "OLAK5uy_kiQ1aZiGJ6HjCei5gWtOLm8IFD_P2lB6U",
+            "title": "En Mis Venas",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kiQ1aZiGJ6HjCei5gWtOLm8IFD_P2lB6U",
+            "year": "2012"
+          }
+        },
+        "142": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "00555659-075b-47e9-908f-792b9322f2a6",
+          "release_mbid": "4942bc0a-b446-4c9e-893e-b3a588adc4ce",
+          "release_tracks": 1,
+          "title": "XXI",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_xQsx6KTw7kH",
+            "playlistId": "OLAK5uy_lyUbu24zCk_V3BeOLr3XDrnl3_jN5QWlM",
+            "title": "XXI",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lyUbu24zCk_V3BeOLr3XDrnl3_jN5QWlM",
+            "year": "2010"
+          }
+        },
+        "143": {
+          "confianza": 1.0,
+          "have": 3,
+          "mbid": "c69fcbb4-c38e-4b7b-b7d3-04575db99fc5",
+          "release_mbid": "cade9615-f81e-4038-80fe-0d374fb955a5",
+          "release_tracks": 4,
+          "title": "Supersubmarina",
+          "tracks": 3,
+          "type": "EP",
+          "year": "2009",
+          "ytmusic": {
+            "browseId": "MPREb_zeSOJQgKsgR",
+            "playlistId": "OLAK5uy_lj5XzSZ9SaWtzT_EUZvO4n6piI7ZG5QDM",
+            "title": "Supersubmarina",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lj5XzSZ9SaWtzT_EUZvO4n6piI7ZG5QDM",
+            "year": "2009"
+          }
+        },
+        "144": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "702ae697-4f15-4c74-9839-a5287d3eaa04",
+          "release_mbid": "aa761631-9a84-476d-bab5-bf9d980a16b3",
+          "release_tracks": 1,
+          "title": "LN Granada",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_HWCzFJDJlyI",
+            "playlistId": "OLAK5uy_np70R1hdXeBKGpjocs3CQcX_zQTEFy60E",
+            "title": "LN Granada",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_np70R1hdXeBKGpjocs3CQcX_zQTEFy60E",
+            "year": "2010"
+          }
+        },
+        "145": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "5c25d008-3d67-4144-9c48-4fc585b667b7",
+          "release_mbid": "265793f1-32af-4e77-8b31-c4c7070f7f7c",
+          "release_tracks": 4,
+          "title": "Realimentación",
+          "tracks": 0,
+          "type": "EP",
+          "year": "2011",
+          "ytmusic": {
+            "browseId": "MPREb_TLIpg1Ws5ni",
+            "playlistId": "OLAK5uy_kBNmQDM8GMP0iwASuAbFVoJPM6HDXy6v8",
+            "title": "Realimentacion",
+            "tracks": null,
+            "type": "EP",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kBNmQDM8GMP0iwASuAbFVoJPM6HDXy6v8",
+            "year": "2011"
+          }
+        },
+        "146": {
+          "confianza": 1.0,
+          "have": 27,
+          "mbid": "b44350af-9db4-488d-a38a-942466578192",
+          "release_mbid": "4047e2d4-3ba1-4a22-a4db-5ebe45efb903",
+          "release_tracks": 28,
+          "title": "BCN",
+          "tracks": 28,
+          "type": "Album",
+          "year": "2015",
+          "ytmusic": {
+            "browseId": "MPREb_vqIkZVhZTW3",
+            "playlistId": "OLAK5uy_lq6qdVrOkuuKfP1Wz7Fgn--hksk288P5g",
+            "title": "BCN",
+            "tracks": 28,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lq6qdVrOkuuKfP1Wz7Fgn--hksk288P5g",
+            "year": "2015"
+          }
+        },
+        "147": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "d8163189-65ea-4e92-b772-e7698fadaca6",
+          "release_mbid": "cd6f007f-ab17-48bd-9671-8bb88cdd0dc9",
+          "release_tracks": 1,
+          "title": "Hasta que sangren",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2014",
+          "ytmusic": {
+            "browseId": "MPREb_C9xIGUWZgY2",
+            "playlistId": "OLAK5uy_kKIMgkjZyzEBTuI5UQe44GQj0hpNIlcjI",
+            "title": "Hasta Que Sangren",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_kKIMgkjZyzEBTuI5UQe44GQj0hpNIlcjI",
+            "year": "2014"
+          }
+        },
+        "148": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "8f08ab00-31e0-4039-90e1-95f8074e26f2",
+          "release_mbid": "dbc99b12-8f9f-4855-b4b6-5989c9d5be3c",
+          "release_tracks": 1,
+          "title": "En mis venas (Ale Acosta remix)",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_ssEIQyRUD2E",
+            "playlistId": "OLAK5uy_mk4QSevBGlQcLLj0beAgGwoVma5RTiwPg",
+            "title": "En Mis Venas (Ale Acosta Remix)",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mk4QSevBGlQcLLj0beAgGwoVma5RTiwPg",
+            "year": "2012"
+          }
+        },
+        "149": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "5d1b84bb-5994-442d-a89d-a84a59f60a1d",
+          "release_mbid": "c34dc0e5-2a29-4366-b5fa-46c862bc7335",
+          "release_tracks": 1,
+          "title": "Arena y sal",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2014",
+          "ytmusic": {
+            "browseId": "MPREb_mUuQo9yE3HJ",
+            "playlistId": "OLAK5uy_lsgGhmqCV3VTsy89mFk5h88O9l7jU908A",
+            "title": "Arena y Sal",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lsgGhmqCV3VTsy89mFk5h88O9l7jU908A",
+            "year": "2014"
+          }
+        },
+        "150": {
+          "candidato": {
+            "browseId": "MPREb_gYYQeVOKfoZ",
+            "playlistId": "OLAK5uy_k0k12K-YhhbBsGG3XHJnrVNAwC17E9nqs",
+            "title": "En Mis Venas (Dj Nano Remix)",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_k0k12K-YhhbBsGG3XHJnrVNAwC17E9nqs",
+            "year": "2025"
+          },
+          "confianza": 0.28,
+          "have": 0,
+          "mbid": "8f263634-a9ba-402a-9367-6edf77621532",
+          "release_mbid": "2cb69421-34ff-401a-9add-8982d78e6abd",
+          "release_tracks": 1,
+          "title": "Enemigo yo",
+          "tracks": 0,
+          "type": "Single",
+          "year": "2014",
+          "ytmusic": null
+        },
+        "151": {
+          "confianza": 1.0,
+          "have": 1,
+          "mbid": "419e7027-55bc-4e4f-aec5-0d97bedb3997",
+          "release_mbid": "dd92f033-ea3f-44b8-abd7-53ce5c9b8ca2",
+          "release_tracks": 1,
+          "title": "Niebla (Maqueta)",
+          "tracks": 1,
+          "type": "Single",
+          "year": "2024",
+          "ytmusic": {
+            "browseId": "MPREb_7HSqrM70XIk",
+            "playlistId": "OLAK5uy_nERsrESdlCCFCtds--2Rg4szHNoa4VBFc",
+            "title": "Niebla (Maqueta)",
+            "tracks": null,
+            "type": "Single",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nERsrESdlCCFCtds--2Rg4szHNoa4VBFc",
+            "year": "2024"
+          }
+        },
+        "152": {
+          "candidato": {
+            "browseId": "MPREb_AEK87Jp0Op2",
+            "playlistId": "OLAK5uy_lGZZ4RdLsAtAJN1Toe29yAvxYk2vSbJdU",
+            "title": "La Riviera (Directo)",
+            "tracks": 19,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lGZZ4RdLsAtAJN1Toe29yAvxYk2vSbJdU",
+            "year": "2025"
+          },
+          "confianza": 0.29,
+          "have": 0,
+          "mbid": "bbb26d61-03e7-4e3a-8f17-1f2f5af8d5c4",
+          "release_mbid": "5ce755ec-edc7-4ffc-97da-59d38f225848",
+          "release_tracks": 5,
+          "title": "Cientocero",
+          "tracks": 0,
+          "type": "EP",
+          "year": "2008",
+          "ytmusic": null
+        },
+        "153": {
+          "confianza": 1.0,
+          "have": 0,
+          "mbid": "e6497ee9-aa98-46e3-adf6-598598c7ca2c",
+          "release_mbid": "17e38030-b4c8-4703-8bea-26b03f31611b",
+          "release_tracks": 19,
+          "title": "La Riviera (Directo)",
+          "tracks": 0,
+          "type": "Album",
+          "year": "2025",
+          "ytmusic": {
+            "browseId": "MPREb_AEK87Jp0Op2",
+            "playlistId": "OLAK5uy_lGZZ4RdLsAtAJN1Toe29yAvxYk2vSbJdU",
+            "title": "La Riviera (Directo)",
+            "tracks": 19,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_lGZZ4RdLsAtAJN1Toe29yAvxYk2vSbJdU",
+            "year": "2025"
+          }
+        },
+        "79": {
+          "confianza": 1.0,
+          "have": 13,
+          "mbid": "5de9ab41-d7bf-4a1b-84b4-a9ae107b9814",
+          "release_mbid": "ed12797d-a5bd-495f-9906-569fbbcf03be",
+          "release_tracks": 13,
+          "title": "Electroviral",
+          "tracks": 13,
+          "type": "Album",
+          "year": "2010",
+          "ytmusic": {
+            "browseId": "MPREb_0bo91zH7DIn",
+            "playlistId": "OLAK5uy_mwHUY9D_ib5beAN_3YuG6QHR2CTX94dTs",
+            "title": "Electroviral",
+            "tracks": 13,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_mwHUY9D_ib5beAN_3YuG6QHR2CTX94dTs",
+            "year": "2010"
+          }
+        },
+        "80": {
+          "confianza": 1.0,
+          "have": 11,
+          "mbid": "f25e7264-06e2-4ee7-ab20-986c9762b05d",
+          "release_mbid": "096b09a6-23c9-4081-a121-af4920f19bac",
+          "release_tracks": 11,
+          "title": "Santacruz",
+          "tracks": 11,
+          "type": "Album",
+          "year": "2012",
+          "ytmusic": {
+            "browseId": "MPREb_QltoAJyOjw3",
+            "playlistId": "OLAK5uy_nf6gTTq7cj1lM5j4P5S5zVhXrLTcsobws",
+            "title": "Santacruz",
+            "tracks": 11,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_nf6gTTq7cj1lM5j4P5S5zVhXrLTcsobws",
+            "year": "2012"
+          }
+        },
+        "81": {
+          "confianza": 1.0,
+          "have": 10,
+          "mbid": "e4c81ebd-d419-405b-89c2-f5ba2290a59f",
+          "release_mbid": "6e94dac5-5421-4e5b-91e1-ce06af090910",
+          "release_tracks": 11,
+          "title": "Viento de cara",
+          "tracks": 10,
+          "type": "Album",
+          "year": "2014",
+          "ytmusic": {
+            "browseId": "MPREb_0bcbfl8mfqk",
+            "playlistId": "OLAK5uy_n7lXabgg8naUsK41XMTxXj5zgzcUfkrec",
+            "title": "Viento de Cara",
+            "tracks": 11,
+            "type": "Album",
+            "url": "https://music.youtube.com/playlist?list=OLAK5uy_n7lXabgg8naUsK41XMTxXj5zgzcUfkrec",
+            "year": "2014"
+          }
+        }
+      },
+      "lidarr": {
+        "id": 9,
+        "mbid": "d1f8ab94-3e6b-487e-865d-bbbdf30312e7",
+        "name": "Supersubmarina",
+        "path": "/media/music/Supersubmarina"
+      },
+      "misma_persona": true,
+      "solo_en_ytmusic": [
+        {
+          "browseId": "MPREb_DPUtOjSPYfJ",
+          "playlistId": "OLAK5uy_n6ejYG2ThZF4oK8j9nQOg2e6PzorVyo7g",
+          "title": "La Maqueta",
+          "tracks": 10,
+          "type": "Album",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_n6ejYG2ThZF4oK8j9nQOg2e6PzorVyo7g",
+          "year": "2024"
+        },
+        {
+          "browseId": "MPREb_R8ZXEwkWc6l",
+          "playlistId": "OLAK5uy_lCH8SMiqax1c2tTC9WazEBkNTOHos3xms",
+          "title": "Supersubmarina",
+          "tracks": null,
+          "type": "EP",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_lCH8SMiqax1c2tTC9WazEBkNTOHos3xms",
+          "year": "2009"
+        },
+        {
+          "browseId": "MPREb_gYYQeVOKfoZ",
+          "playlistId": "OLAK5uy_k0k12K-YhhbBsGG3XHJnrVNAwC17E9nqs",
+          "title": "En Mis Venas (Dj Nano Remix)",
+          "tracks": null,
+          "type": "Single",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_k0k12K-YhhbBsGG3XHJnrVNAwC17E9nqs",
+          "year": "2025"
+        }
+      ],
+      "ytmusic": {
+        "browseId": "UCcUMP_0uRJiOE4su0eser9Q",
+        "error": null,
+        "name": "Supersubmarina",
+        "url": "https://music.youtube.com/channel/UCcUMP_0uRJiOE4su0eser9Q"
+      }
+    }
+  },
+  "generated": "2026-09-13T10:38:34+00:00"
+}

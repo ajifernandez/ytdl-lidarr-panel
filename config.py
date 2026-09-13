@@ -76,6 +76,10 @@ LRCLIB_URL = "https://lrclib.net/api/get"
 # Cada cuantas horas repasa el panel la libreria buscando letras que falten.
 # LRCLIB va anadiendo letras con el tiempo, asi que reintentar tiene sentido.
 # Con 0 se desactiva el repaso y las letras solo se piden al importar.
+# Catalogo de enlaces Lidarr <-> YouTube Music. Va en el volumen de configuracion
+# para que sobreviva al contenedor, y se puede copiar al repo.
+CATALOG_PATH = Path(os.environ.get("CATALOG_PATH", "/ytdl-config/catalog.json"))
+
 LYRICS_SWEEP_HOURS = float(os.environ.get("LYRICS_SWEEP_HOURS", "12"))
 
 
