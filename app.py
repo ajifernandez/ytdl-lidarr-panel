@@ -343,6 +343,169 @@ def delete_staging_folder(artist: str, folder: str) -> tuple[bool, str]:
     return True, f"Carpeta '{folder}' borrada ({n} archivo(s))."
 
 
+# Cuanto puede desviarse la duracion de un fichero respecto a la que Lidarr
+# espera para seguir considerandolo la misma grabacion.
+DURATION_TOLERANCE_S = 5
+
+
+def _file_duration(path: Path) -> float | None:
+    try:
+        from mutagen import File as MutagenFile
+
+        audio = MutagenFile(path)
+        if audio is not None and audio.info and audio.info.length:
+            return float(audio.info.length)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def _title_variants(filename: str) -> list[str]:
+    """Formas en que puede venir el titulo dentro del nombre del fichero.
+
+    ytdl-sub guarda los singles como '01 - Leiva, Fer Casillas - Iceberg.opus',
+    con los colaboradores metidos por medio, asi que probamos varios cortes.
+    """
+    stem = Path(filename).stem
+    stem = re.sub(r"^\d{1,3}\s*-\s*", "", stem)
+    stem = _TRACK_NOISE_SUFFIXES.sub("", stem)
+    out = [stem]
+    if " - " in stem:
+        out.append(stem.rsplit(" - ", 1)[-1])
+        out.append(stem.split(" - ", 1)[-1])
+    return [_normalize(v) for v in out if v.strip()]
+
+
+def fill_gaps_with_singles(artist_name: str) -> tuple[bool, str]:
+    """Mete los singles sueltos en el hueco que les toca dentro de un album.
+
+    Muchos adelantos se publican como single y luego entran en el disco:
+    quedan descargados como carpetas de una pista mientras al album le faltan
+    justo esas pistas. Aqui los emparejamos por TITULO (no por numero) y los
+    importamos a su sitio."""
+    artist_id = lidarr_artist_id(artist_name)
+    if artist_id is None:
+        return False, f"'{artist_name}' no esta anadido en Lidarr todavia."
+    albums = lidarr_albums_for_artist(artist_id)
+    staging = scan_staging().get(artist_name)
+    if not staging or not albums:
+        return False, f"No hay nada que cruzar para '{artist_name}'."
+
+    # Huecos: pistas sin fichero de albumes incompletos.
+    gaps = []  # (album, release_id, track)
+    for al in albums:
+        st = al.get("statistics") or {}
+        if not st.get("totalTrackCount") or st.get("trackFileCount", 0) >= st["totalTrackCount"]:
+            continue
+        release_id = monitored_release_id(al)
+        if release_id is None:
+            continue
+        try:
+            for t in lidarr_get("/track", albumReleaseId=release_id):
+                if not t.get("hasFile") and t.get("title"):
+                    gaps.append((al, release_id, t))
+        except requests.RequestException:
+            continue
+    if not gaps:
+        return False, f"'{artist_name}' no tiene huecos de pista que rellenar."
+
+    # Carpetas sueltas pequenas que no son ya un album emparejado.
+    loose = []
+    for folder, n_files, _size, _mtime in staging["releases"]:
+        if not 1 <= n_files <= 3:
+            continue
+        if resolve_album(artist_name, folder, albums):
+            continue
+        loose.append(folder)
+    if not loose:
+        return False, f"'{artist_name}' no tiene singles sueltos sin emparejar."
+
+    canonical_artist = lidarr_get(f"/artist/{artist_id}").get("artistName", artist_name)
+    imported, used_tracks, rejected = [], set(), []
+    for folder in loose:
+        folder_path = f"{LIDARR_STAGING_PATH}/{artist_name}/{folder}"
+        try:
+            candidates = lidarr_get("/manualimport", folder=folder_path, filterExistingFiles="false")
+        except requests.RequestException:
+            continue
+        files = []
+        for c in candidates:
+            fname = c["path"].rsplit("/", 1)[-1]
+            variants = _title_variants(fname) + [_normalize(clean_title(folder))]
+            best = None
+            best_score = 0.0
+            for al, release_id, track in gaps:
+                if track["id"] in used_tracks:
+                    continue
+                target = _normalize(track["title"])
+                score = max((_similarity(v, target) for v in variants), default=0.0)
+                if any(v == target or v.endswith(" " + target) for v in variants):
+                    score = 1.0
+                if score > best_score:
+                    best, best_score = (al, release_id, track), score
+            if best is None or best_score < 0.90:
+                continue
+            al, release_id, track = best
+            # Un single suelto suele ser otra version (mezcla distinta, con
+            # colaboracion, edit de radio...). Si la duracion no cuadra con la
+            # que Lidarr espera, no es la grabacion del album: mejor dejarlo
+            # fuera que meter una version que no toca.
+            expected = (track.get("duration") or 0) / 1000
+            actual = _file_duration(STAGING_PATH / artist_name / folder / fname)
+            if expected and actual and abs(actual - expected) > DURATION_TOLERANCE_S:
+                rejected.append(
+                    f"{track.get('title')} ({actual:.0f}s vs {expected:.0f}s esperados)"
+                )
+                continue
+            used_tracks.add(track["id"])
+            try:
+                retag_audio_file(
+                    STAGING_PATH / artist_name / folder / fname,
+                    canonical_artist,
+                    al["title"],
+                    track.get("title", ""),
+                    int(track["trackNumber"]) if str(track.get("trackNumber", "")).isdigit() else 1,
+                )
+            except Exception:  # noqa: BLE001
+                pass
+            files.append(
+                (
+                    {
+                        "id": c["id"],
+                        "path": c["path"],
+                        "artistId": artist_id,
+                        "albumId": al["id"],
+                        "albumReleaseId": release_id,
+                        "trackIds": [track["id"]],
+                        "quality": c["quality"],
+                        "disableReleaseSwitching": False,
+                    },
+                    f"{folder} -> {al['title']} #{track.get('trackNumber')} {track.get('title')}",
+                )
+            )
+        if not files:
+            continue
+        status, resp = lidarr_post(
+            "/command", {"name": "ManualImport", "files": [f for f, _ in files], "importMode": "move"}
+        )
+        if status in (200, 201):
+            imported.extend(label for _, label in files)
+
+    nota = ""
+    if rejected:
+        nota = (
+            f" | {len(rejected)} descartado(s) porque la duracion no cuadra "
+            f"(otra version): {'; '.join(rejected[:4])}"
+        )
+    if not imported:
+        return False, (
+            f"No encontre ningun single de '{artist_name}' que encaje en un hueco.{nota}"
+        )
+    notify_telegram(f"\U0001f9e9 {artist_name}: {len(imported)} single(s) colocados en su album")
+    detail = "; ".join(imported[:5]) + (f" y {len(imported) - 5} mas" if len(imported) > 5 else "")
+    return True, f"{len(imported)} single(s) colocados en su album: {detail}{nota}"
+
+
 def auto_link_artist(artist_name: str) -> tuple[bool, str]:
     """Aplica de golpe todas las sugerencias de emparejamiento fiables del
     artista, para no tener que ir carpeta por carpeta pegando MBIDs."""
@@ -854,38 +1017,128 @@ def _track_length(path: Path) -> str | None:
     return None
 
 
-def retag_audio_file(path: Path, artist: str, album: str, title: str, track_num: int) -> None:
-    """Reescribe las etiquetas con los valores reales de Lidarr antes de que
-    se mueva a la libreria. Sin esto, Jellyfin agrupa por la etiqueta ARTIST
-    tal cual viene de YouTube (ej. 'Mago de Oz' sin dieresis), que no
-    coincide con el nombre real del artista en Lidarr ('Mägo de Oz'), y
-    aparecen artistas duplicados."""
-    if not path.is_file():
-        return
-    if path.suffix.lower() == ".opus":
-        from mutagen.oggopus import OggOpus
+def retag_audio_file(
+    path: Path,
+    artist: str,
+    album: str,
+    title: str,
+    track_num: int,
+    disc_num: int | None = None,
+    year: str | None = None,
+) -> bool:
+    """Reescribe las etiquetas con los valores reales de Lidarr.
 
-        audio = OggOpus(path)
-    else:
-        return  # solo opus por ahora; el resto de formatos no se usan en este pipeline
+    Jellyfin y Navidrome agrupan por la etiqueta ARTIST del fichero, no por la
+    carpeta. Tal como vienen de YouTube aparecen como artistas distintos
+    ('Mago de Oz', 'Mägo de Oz', 'Mago De Oz', 'Mägo de Oz ' con espacio) y los
+    que vienen sin etiqueta caen en 'Desconocido'. Lidarr no sabe escribir
+    etiquetas en Opus (su RetagFiles peta), asi que lo hacemos aqui."""
+    if not path.is_file():
+        return False
+    try:
+        from mutagen import File as MutagenFile
+
+        audio = MutagenFile(path, easy=True)
+    except Exception:  # noqa: BLE001
+        return False
+    if audio is None:
+        return False
 
     # ytdl-sub escribe variantes redundantes (ARTISTS, ALBUM_ARTIST, "ALBUM ARTIST"
-    # con espacio...) que si se dejan pueden ganarle a la etiqueta correcta segun
-    # el reproductor. Se limpian todas antes de fijar los valores canonicos.
-    for key in list(audio.keys()):
-        if key.upper().replace(" ", "").replace("_", "") in (
-            "ARTIST", "ARTISTS", "ALBUMARTIST", "ALBUMARTISTS", "ALBUM", "TITLE", "TRACKNUMBER", "TRACK",
-        ):
-            del audio[key]
+    # con espacio...) que segun el reproductor pueden ganarle a la correcta.
+    try:
+        raw = getattr(audio, "tags", None)
+        if raw is not None and hasattr(raw, "keys"):
+            for key in list(raw.keys()):
+                flat = str(key).upper().replace(" ", "").replace("_", "")
+                if flat in ("ARTISTS", "ALBUMARTISTS", "ALBUMARTIST", "ARTIST"):
+                    try:
+                        del raw[key]
+                    except Exception:  # noqa: BLE001
+                        pass
+    except Exception:  # noqa: BLE001
+        pass
 
-    audio["ARTIST"] = artist
-    audio["ALBUMARTIST"] = artist
-    audio["ALBUM"] = album
+    values = {
+        "artist": artist,
+        "albumartist": artist,
+        "album": album,
+        "tracknumber": str(track_num),
+    }
     if title:
-        audio["TITLE"] = title
-    audio["TRACKNUMBER"] = str(track_num)
-    audio.save()
+        values["title"] = title
+    if disc_num:
+        values["discnumber"] = str(disc_num)
+    if year:
+        values["date"] = year
 
+    for key, value in values.items():
+        try:
+            audio[key] = value
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        audio.save()
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
+def retag_library(artist_name: str | None = None) -> tuple[bool, str]:
+    """Normaliza las etiquetas de TODO lo que ya esta en la libreria usando
+    los valores canonicos de Lidarr. Arregla los artistas duplicados y el
+    'Desconocido' de los reproductores."""
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException as exc:
+        return False, f"No pude leer los artistas de Lidarr: {exc}"
+    if artist_name:
+        artists = [a for a in artists if _normalize(a["artistName"]) == _normalize(artist_name)]
+        if not artists:
+            return False, f"'{artist_name}' no esta en Lidarr."
+
+    done = failed = missing = 0
+    for art in artists:
+        canonical = art["artistName"]
+        try:
+            albums = {a["id"]: a for a in lidarr_get("/album", artistId=art["id"])}
+            tracks = lidarr_get("/track", artistId=art["id"])
+            files = {f["id"]: f for f in lidarr_get("/trackfile", artistId=art["id"])}
+        except requests.RequestException:
+            continue
+        for t in tracks:
+            fid = t.get("trackFileId")
+            if not fid or fid not in files:
+                continue
+            lidarr_path = files[fid].get("path") or ""
+            # La ruta que ve Lidarr y la que vemos aqui difieren en el prefijo
+            # del montaje: /media/music/... vs /library/...
+            rel = lidarr_path.split("/media/music/", 1)[-1] if "/media/music/" in lidarr_path else None
+            if rel is None:
+                continue
+            path = LIBRARY_PATH / rel
+            if not path.is_file():
+                missing += 1
+                continue
+            al = albums.get(t.get("albumId")) or {}
+            year = (al.get("releaseDate") or "")[:4] or None
+            num = int(t["trackNumber"]) if str(t.get("trackNumber", "")).isdigit() else 1
+            if retag_audio_file(
+                path, canonical, al.get("title", ""), t.get("title", ""), num,
+                t.get("mediumNumber"), year,
+            ):
+                done += 1
+            else:
+                failed += 1
+
+    msg = f"Etiquetas normalizadas en {done} fichero(s)"
+    if failed:
+        msg += f", {failed} fallaron"
+    if missing:
+        msg += f", {missing} no estaban en disco"
+    if done:
+        notify_telegram(f"\U0001f3f7\ufe0f Etiquetas normalizadas: {done} fichero(s)")
+    return done > 0, msg
 
 def build_musicbrainz_seed_url(
     artist_name: str, folder_name: str, folder_path: Path, release_type: str, artist_mbid: str | None
@@ -1287,9 +1540,14 @@ PAGE = """
 </div>
 {% endif %}
 
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;">
 <form method="post" action="{{ url_for('force_run') }}">
   <button type="submit">Forzar descarga de ytdl-sub ahora</button>
 </form>
+<form method="post" action="{{ url_for('retag_library_route') }}" onsubmit="return confirm('Reescribe las etiquetas de toda la libreria con los datos de Lidarr. Arregla artistas duplicados y el Desconocido en Jellyfin/Navidrome. Continuar?');">
+  <button class="ghost" type="submit" title="Normaliza ARTIST/ALBUM/TITLE de todos los ficheros ya importados usando los valores canonicos de Lidarr">Normalizar etiquetas de la libreria</button>
+</form>
+</div>
 
 <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;">
   <div style="flex:1 1 150px;border:1px solid #2a2a2a;border-radius:6px;padding:.6rem .8rem;background:#161616;">
@@ -1382,6 +1640,12 @@ PAGE = """
     <form style="display:inline" method="post" action="{{ url_for('auto_link') }}">
       <input type="hidden" name="artist" value="{{ artist.name }}">
       <button class="small" type="submit" title="Aplica de golpe todos los vinculos sugeridos fiables de este artista">Vincular todo ({{ artist.suggestions_total }})</button>
+    </form>
+    {% endif %}
+    {% if artist.gaps %}
+    <form style="display:inline" method="post" action="{{ url_for('fill_gaps') }}">
+      <input type="hidden" name="artist" value="{{ artist.name }}">
+      <button class="small" type="submit" title="Busca singles sueltos descargados que sean pistas que faltan en un album, y los coloca en su sitio">Rellenar huecos con singles</button>
     </form>
     {% endif %}
     <span class="badge" style="background:#222;color:#999;">{{ artist.tracks_have }}/{{ artist.tracks_total }} pistas</span>
@@ -1876,6 +2140,22 @@ def delete_folder():
     if not artist or not folder:
         return redirect(url_for("index", message="Falta artista o carpeta.", ok=0))
     ok, msg = delete_staging_folder(artist, folder)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/retag_library", methods=["POST"])
+def retag_library_route():
+    artist = request.form.get("artist", "").strip() or None
+    ok, msg = retag_library(artist)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/fill_gaps", methods=["POST"])
+def fill_gaps():
+    artist = request.form.get("artist", "").strip()
+    if not artist:
+        return redirect(url_for("index", message="Falta artista.", ok=0))
+    ok, msg = fill_gaps_with_singles(artist)
     return redirect(url_for("index", message=msg, ok=1 if ok else 0))
 
 
