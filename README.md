@@ -61,25 +61,46 @@ falta. Por cada uno:
 
 ## Botones por carpeta descargada
 
-Cada fila es una carpeta de `/media/youtube-music/<artista>/`.
+Cada fila es una carpeta de `/media/youtube-music/<artista>/`. Los botones van
+en una sola linea, en el orden del flujo real y separados por grupos:
 
-| Botón | Qué hace | Cuándo usarlo |
-|---|---|---|
-| **▶ YT Music** | Busca ese álbum en YouTube Music | Para comprobar qué es realmente lo que has bajado |
-| **Importar** | Manda los ficheros a Lidarr emparejando pista por pista | Cuando la fila dice Pendiente o Parcial |
-| **→ Nombre (85%)** | Vincula la carpeta a ese álbum de Lidarr | Cuando el panel ha detectado a qué álbum corresponde pero el nombre no es idéntico |
-| **Vincular** | Vinculación manual pegando un MBID o una URL de Lidarr/MusicBrainz | Cuando no hay sugerencia y sabes tú a qué álbum va. El campo `disco` es para discos dobles (CD1 = 1, CD2 = 2) |
-| **Preparar en MusicBrainz** | Abre MusicBrainz con el formulario de alta ya relleno | Cuando el disco no existe en MusicBrainz y hay que darlo de alta para que Lidarr pueda verlo |
-| **Descartar / Restaurar** | Oculta la fila de la vista | Para quitar ruido (singles sueltos que nunca van a estar en Lidarr). No borra nada ni afecta al estado real |
-| **Forzar re-descarga** | Borra los ficheros locales **y** limpia el caché de ytdl-sub, y relanza | Cuando ytdl-sub cree que ya se descargó algo que en realidad falta |
-| **Descarga directa** | Descarga con `yt-dlp` directo, saltándose ytdl-sub | Cuando ytdl-sub se atasca y solo trae una pista por ciclo. Pega la URL de la playlist en el campo de al lado |
-| **Reparar vínculo con Lidarr** | Rehace la asociación de ficheros que ya están en la librería | Cuando Lidarr dice "importado" pero las pistas siguen sin fichero |
-| **Borrar** | Borra la carpeta de staging y sus ficheros | Solo para basura (p. ej. carpetas de vídeos del canal). Pide confirmación y **no se puede deshacer** |
+**descargar** &#124; **vincular** &#124; **importar** &#8214; *resto de acciones*
+
+| Grupo | Boton | Que hace | Cuando usarlo |
+|---|---|---|---|
+| 1. Descargar | **&#8681; Descargar** | Descarga con `yt-dlp` directo, saltandose ytdl-sub | Cuando ytdl-sub se atasca y solo trae una pista por ciclo. Pega la URL de la playlist en el campo de al lado |
+| 2. Vincular | **&#8594; Nombre (85%)** | Vincula la carpeta a ese album de Lidarr | Cuando el panel ha detectado a que album corresponde pero el nombre no es identico |
+| 2. Vincular | **&#128279; Vincular** | Vinculacion manual pegando un MBID o una URL de Lidarr/MusicBrainz | Cuando no hay sugerencia y sabes tu a que album va. El campo `disco` es para discos dobles (CD1 = 1, CD2 = 2) |
+| 3. Importar | **&#10003; Importar** | Manda los ficheros a Lidarr emparejando pista por pista | Cuando la fila dice Pendiente o Parcial |
+| Resto | **Reparar vinculo** | Rehace la asociacion de ficheros que ya estan en la libreria | Cuando Lidarr dice "importado" pero las pistas siguen sin fichero |
+| Resto | **Recolocar pistas** | Re-empareja **por duracion** los ficheros ya importados, los renombra y reetiqueta | Cuando el audio es bueno pero esta guardado bajo el titulo de otra cancion (ver abajo) |
+| Resto | **Forzar re-descarga** | Borra los ficheros locales **y** limpia el cache de ytdl-sub, y relanza | Cuando ytdl-sub cree que ya se descargo algo que en realidad falta |
+| Resto | **MusicBrainz** | Abre MusicBrainz con el formulario de alta ya relleno | Cuando el disco no existe en MusicBrainz y hay que darlo de alta para que Lidarr pueda verlo |
+| Resto | **Descartar / Restaurar** | Oculta la fila de la vista | Para quitar ruido (singles sueltos que nunca van a estar en Lidarr). No borra nada |
+| Resto | **Borrar** | Borra la carpeta de staging y sus ficheros | Solo para basura (p. ej. carpetas de videos del canal). Pide confirmacion y **no se puede deshacer** |
+| (titulo) | **&#9654; YT Music** | Busca ese album en YouTube Music | Para comprobar que es realmente lo que has bajado |
 
 ---
 
+## El fallo de las pistas corridas (y como se arregla)
+
+Si la version de YouTube Music de un disco tiene **menos pistas** que la edicion
+que Lidarr conoce de MusicBrainz, el emparejamiento por posicion mete cada
+audio en la ranura siguiente: la cancion 9 acaba guardada como la 8, y asi
+hasta el final. El reproductor muestra un titulo y suena otra cosa.
+
+- **Verificar libreria** (arriba del todo) compara la duracion real de cada
+  fichero con la que Lidarr espera y lista los albumes afectados, diciendo si
+  son *recolocables* (el audio esta, solo mal colocado) o de *edicion distinta*
+  (el audio simplemente no es el de esa edicion; ahi no hay nada que recolocar).
+- **Recolocar pistas** arregla los recolocables: empareja por duracion, renombra
+  dentro de la misma carpeta, reescribe las etiquetas con los datos de Lidarr y
+  pide un reescaneo. **No borra ni descarga nada.**
+
 ## Botones generales
 
+- **Verificar libreria** — comprueba que ningun fichero esta guardado bajo el
+  titulo de otra cancion, comparando duraciones contra Lidarr.
 - **Forzar descarga de ytdl-sub ahora** — lanza el ciclo de descargas sin
   esperar al cron diario. Mientras corre, sale un aviso verde arriba diciendo
   qué está bajando.

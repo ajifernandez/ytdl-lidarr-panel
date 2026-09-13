@@ -348,11 +348,27 @@ def delete_staging_folder(artist: str, folder: str) -> tuple[bool, str]:
 DURATION_TOLERANCE_S = 5
 
 
+def local_path(path) -> Path:
+    """Traduce una ruta tal y como la ve Lidarr a la que ve este contenedor.
+
+    Lidarr monta la libreria en /media/music y el staging en
+    /media/youtube-music; aqui son LIBRARY_PATH y STAGING_PATH. Sin esta
+    traduccion, leer la duracion de un fichero devuelto por /manualimport
+    fallaba en silencio y el emparejamiento se quedaba sin su guardia de
+    duracion (asi se colaron albumes enteros desplazados una pista)."""
+    text = str(path)
+    if text.startswith("/media/music/"):
+        return LIBRARY_PATH / text[len("/media/music/"):]
+    if text.startswith("/media/youtube-music/"):
+        return STAGING_PATH / text[len("/media/youtube-music/"):]
+    return Path(text)
+
+
 def _file_duration(path: Path) -> float | None:
     try:
         from mutagen import File as MutagenFile
 
-        audio = MutagenFile(path)
+        audio = MutagenFile(local_path(path))
         if audio is not None and audio.info and audio.info.length:
             return float(audio.info.length)
     except Exception:  # noqa: BLE001
@@ -506,6 +522,243 @@ def fill_gaps_with_singles(artist_name: str) -> tuple[bool, str]:
     return True, f"{len(imported)} single(s) colocados en su album: {detail}{nota}"
 
 
+def verify_library(artist_name: str | None = None) -> tuple[bool, str]:
+    """Compara la duracion real de cada fichero de la libreria con la que
+    Lidarr espera para la pista a la que esta enlazado. Detecta ficheros
+    mal identificados (audio de una cancion guardado como otra), que es el
+    fallo mas dificil de ver: el reproductor muestra un titulo y suena otra
+    cosa."""
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException as exc:
+        return False, f"Fallo hablando con Lidarr: {exc}"
+    if artist_name:
+        target = _normalize(artist_name)
+        artists = [a for a in artists if _normalize(a["artistName"]) == target]
+        if not artists:
+            return False, f"'{artist_name}' no esta en Lidarr."
+
+    checked = 0
+    problems: list[str] = []
+    for art in artists:
+        try:
+            albums = {a["id"]: a for a in lidarr_get("/album", artistId=art["id"])}
+            tracks = lidarr_get("/track", artistId=art["id"])
+            tfiles = {f["id"]: f for f in lidarr_get("/trackfile", artistId=art["id"])}
+        except requests.RequestException:
+            continue
+        by_album: dict[int, list[dict]] = {}
+        for t in tracks:
+            fid = t.get("trackFileId")
+            if fid and fid in tfiles:
+                by_album.setdefault(t["albumId"], []).append(t)
+        for aid, ts in by_album.items():
+            durations = []
+            for t in ts:
+                lp = tfiles[t["trackFileId"]].get("path") or ""
+                if "/media/music/" not in lp:
+                    durations.append(None)
+                    continue
+                durations.append(_file_duration(LIBRARY_PATH / lp.split("/media/music/", 1)[-1]))
+            expected = [(t.get("duration") or 0) / 1000 for t in ts]
+            pairs = [(d, e) for d, e in zip(durations, expected) if d and e]
+            checked += len(pairs)
+            bad = [
+                (t, d, e)
+                for t, d, e in zip(ts, durations, expected)
+                if d and e and abs(d - e) > DURATION_TOLERANCE_S
+            ]
+            if not bad:
+                continue
+            # Si cada fichero encaja por duracion con ALGUNA otra pista del
+            # mismo album, el audio es correcto y solo estan en la ranura
+            # equivocada: eso lo arregla "Recolocar pistas".
+            pool = list(expected)
+            reseats = 0
+            for d in durations:
+                if not d:
+                    continue
+                cands = [(abs(d - e), k) for k, e in enumerate(pool) if e and abs(d - e) <= DURATION_TOLERANCE_S]
+                if cands:
+                    reseats += 1
+                    pool[min(cands)[1]] = None
+            have = len([d for d in durations if d])
+            kind = "recolocable" if have and reseats >= have * 0.8 else "edicion distinta"
+            problems.append(
+                f"{art['artistName']} / {albums.get(aid, {}).get('title', '?')}: "
+                f"{len(bad)} de {len(pairs)} mal ({kind})"
+            )
+
+    if not problems:
+        return True, f"Verificacion OK: {checked} pista(s) comprobadas, ninguna mal identificada."
+    head = f"{len(problems)} album(es) con pistas mal identificadas de {checked} comprobadas. "
+    return False, head + " | ".join(problems[:12]) + (" ..." if len(problems) > 12 else "")
+
+
+def fix_album_slots(artist_name: str, album_title: str) -> tuple[bool, str]:
+    """Recoloca por duracion los ficheros que YA estan en la libreria.
+
+    Para cuando el audio es bueno pero esta guardado bajo el titulo de otra
+    cancion (pasa cuando la version de YouTube Music tiene menos pistas que
+    la edicion de MusicBrainz: todo queda corrido una posicion).
+
+    No borra ni descarga nada: renombra dentro de la misma carpeta, reescribe
+    las etiquetas con los datos correctos de Lidarr y le pide a Lidarr que
+    reescanee. Lidarr vuelve a enlazar por las etiquetas MusicBrainz.
+    """
+    artist_id = lidarr_artist_id(artist_name)
+    if artist_id is None:
+        return False, f"'{artist_name}' no esta en Lidarr."
+    try:
+        albums = lidarr_albums_for_artist(artist_id)
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo albumes: {exc}"
+    target = _normalize(clean_title(album_title))
+    album = next((a for a in albums if _normalize(a["title"]) == target), None) or match_album(
+        album_title, albums
+    )
+    if album is None:
+        return False, f"No encuentro el album '{album_title}' en Lidarr."
+
+    release_id = monitored_release_id(album)
+    if release_id is None:
+        return False, f"'{album['title']}' no tiene edicion monitorizada."
+    try:
+        tracks = lidarr_get("/track", albumReleaseId=release_id)
+        tfiles = {f["id"]: f for f in lidarr_get("/trackfile", artistId=artist_id)}
+        release = next(
+            (r for r in album.get("releases", []) if r.get("id") == release_id), {}
+        )
+        art = lidarr_get(f"/artist/{artist_id}")
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo pistas: {exc}"
+
+    linked: list[tuple[dict, Path]] = []
+    for t in tracks:
+        fid = t.get("trackFileId")
+        if not fid or fid not in tfiles:
+            continue
+        lp = tfiles[fid].get("path") or ""
+        if lp:
+            linked.append((t, local_path(lp)))
+    if not linked:
+        return False, f"'{album['title']}' no tiene ficheros enlazados que recolocar."
+
+    # Duracion real de cada fichero y duracion esperada de cada pista.
+    durations = {str(p): _file_duration(p) for _t, p in linked}
+    expected = {t["id"]: (t.get("duration") or 0) / 1000 for t in tracks}
+
+    # Emparejamiento avaro por duracion: el par mas ajustado primero.
+    pairs = []
+    for _t, p in linked:
+        d = durations.get(str(p))
+        if not d:
+            continue
+        for t in tracks:
+            e = expected.get(t["id"]) or 0
+            if e and abs(d - e) <= DURATION_TOLERANCE_S:
+                pairs.append((abs(d - e), str(p), t["id"]))
+    pairs.sort()
+    used_files: set[str] = set()
+    used_tracks: set[int] = set()
+    mapping: dict[str, int] = {}
+    for _diff, sp, tid in pairs:
+        if sp in used_files or tid in used_tracks:
+            continue
+        used_files.add(sp)
+        used_tracks.add(tid)
+        mapping[sp] = tid
+
+    unmatched = [p.name for _t, p in linked if str(p) not in mapping]
+    if not mapping:
+        return False, (
+            f"Ningun fichero de '{album['title']}' casa por duracion con sus pistas. "
+            "Probablemente sea otra edicion distinta, no una recolocacion."
+        )
+
+    by_id = {t["id"]: t for t in tracks}
+    year = (album.get("releaseDate") or "")[:10]
+    moved, retagged, errors = 0, 0, []
+    staged: list[tuple[Path, Path, dict]] = []
+
+    # Fase 1: a nombres temporales, para no chocar entre ellos al rotar.
+    for _t, p in linked:
+        sp = str(p)
+        if sp not in mapping:
+            continue
+        track = by_id[mapping[sp]]
+        num = track.get("trackNumber")
+        safe = re.sub(r'[/\\:*?"<>|]', "-", str(track.get("title") or "")).strip()
+        try:
+            n = f"{int(num):02d}"
+        except (TypeError, ValueError):
+            n = str(num)
+        final = p.with_name(f"{n} - {safe}{p.suffix}")
+        if final == p and durations.get(sp) and abs(
+            durations[sp] - (expected.get(track["id"]) or 0)
+        ) <= DURATION_TOLERANCE_S and _normalize(p.stem.split(" - ", 1)[-1]) == _normalize(safe):
+            continue  # ya esta donde toca
+        tmp = p.with_name(f".recolocar-{p.name}")
+        try:
+            p.rename(tmp)
+        except OSError as exc:
+            errors.append(f"{p.name}: {exc}")
+            continue
+        staged.append((tmp, final, track))
+
+    # Fase 2: nombre definitivo + etiquetas canonicas.
+    for tmp, final, track in staged:
+        try:
+            tmp.rename(final)
+            moved += 1
+        except OSError as exc:
+            errors.append(f"{final.name}: {exc}")
+            try:
+                tmp.rename(tmp.with_name(tmp.name[len(".recolocar-"):]))
+            except OSError:
+                pass
+            continue
+        ids = {
+            "musicbrainz_artistid": art.get("foreignArtistId"),
+            "musicbrainz_albumartistid": art.get("foreignArtistId"),
+            "musicbrainz_releasegroupid": album.get("foreignAlbumId"),
+            "musicbrainz_albumid": release.get("foreignReleaseId"),
+            "musicbrainz_trackid": track.get("foreignRecordingId"),
+            "musicbrainz_releasetrackid": track.get("foreignTrackId"),
+        }
+        try:
+            if retag_audio_file(
+                final,
+                artist_name,
+                album["title"],
+                str(track.get("title") or ""),
+                int(track.get("trackNumber") or 0),
+                track.get("mediumNumber"),
+                year,
+                ids,
+            ):
+                retagged += 1
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"etiquetas {final.name}: {exc}")
+
+    if moved:
+        try:
+            lidarr_post("/command", {"name": "RescanFolders", "artistIds": [artist_id]})
+        except Exception:  # noqa: BLE001
+            pass
+
+    msg = f"'{album['title']}': {moved} fichero(s) recolocados, {retagged} reetiquetados"
+    if unmatched:
+        msg += f"; {len(unmatched)} sin pareja por duracion ({', '.join(unmatched[:3])})"
+    if errors:
+        msg += f"; errores: {'; '.join(errors[:3])}"
+    if moved:
+        notify_telegram(
+            f"\U0001f3af Pistas recolocadas: {artist_name} - {album['title']} ({moved})"
+        )
+    return (not errors), msg
+
+
 def auto_link_artist(artist_name: str) -> tuple[bool, str]:
     """Aplica de golpe todas las sugerencias de emparejamiento fiables del
     artista, para no tener que ir carpeta por carpeta pegando MBIDs."""
@@ -630,16 +883,16 @@ def repair_lidarr_link(artist_name: str, folder_name: str) -> tuple[bool, str]:
 
     files = []
     skipped = []
+    taken_ids: set = set()
     for c in candidates:
         fname = c["path"].rsplit("/", 1)[-1]
-        m = re.match(r"^(\d{1,3})\s*-\s*", fname)
-        num = int(m.group(1)) if m else None
-        track = track_by_num.get(num) if num is not None else None
-        if track is None and num is not None:
-            track = track_by_abs.get(num)
+        track, why = match_file_to_track(
+            fname, Path(c["path"]), artist_name, track_by_num, track_by_abs, taken_ids, tracks
+        )
         if track is None:
-            skipped.append(fname)
+            skipped.append(f"{fname} ({why})")
             continue
+        taken_ids.add(track["id"])
         files.append(
             {
                 "id": c["id"],
@@ -1231,6 +1484,68 @@ def monitored_release_id(album: dict) -> int | None:
     return releases[0]["id"] if releases else None
 
 
+def match_file_to_track(
+    fname: str,
+    path: Path,
+    artist_name: str,
+    track_by_num: dict[int, dict],
+    track_by_abs: dict[int, dict],
+    taken: set,
+    all_tracks: list[dict],
+) -> tuple[dict | None, str]:
+    """Decide a que pista de Lidarr corresponde un fichero.
+
+    La posicion por si sola no basta: la edicion de YouTube Music y la de
+    MusicBrainz no siempre llevan las mismas pistas. En 'Fireworks &
+    Rollerblades' YouTube trae 15 pistas y MusicBrainz 16, asi que el fichero
+    15 ('What Do You Want') caia en la ranura 15 ('Pretty Slowly') y se
+    guardaba con el nombre equivocado. Aqui mandan el titulo y la duracion, y
+    la posicion solo se usa cuando no contradicen."""
+    variants = _title_variants(fname)
+    duration = _file_duration(path)
+
+    def dur_matches(track: dict) -> bool | None:
+        expected = (track.get("duration") or 0) / 1000
+        if not expected or duration is None:
+            return None
+        return abs(duration - expected) <= DURATION_TOLERANCE_S
+
+    def title_score(track: dict) -> float:
+        target = _normalize(track.get("title", ""))
+        if not target:
+            return 0.0
+        return max((_similarity(v, target) for v in variants), default=0.0)
+
+    # 1) Por titulo: es la senal mas fiable cuando el nombre viene completo.
+    best, best_score = None, 0.0
+    for t in all_tracks:
+        if t["id"] in taken:
+            continue
+        score = title_score(t)
+        if score > best_score:
+            best, best_score = t, score
+    if best is not None and best_score >= 0.85 and dur_matches(best) is not False:
+        return best, "titulo"
+
+    # 2) Por posicion, pero solo si el titulo o la duracion lo respaldan.
+    m = re.match(r"^(\d{1,3})\s*-\s*", fname)
+    num = int(m.group(1)) if m else None
+    for candidate in (track_by_num.get(num) if num else None, track_by_abs.get(num) if num else None):
+        if candidate is None or candidate["id"] in taken:
+            continue
+        by_dur = dur_matches(candidate)
+        if by_dur is True:
+            return candidate, "posicion+duracion"
+        if by_dur is False:
+            continue
+        if title_score(candidate) >= 0.55 or not any(variants):
+            return candidate, "posicion"
+
+    if best is not None and best_score >= 0.70 and dur_matches(best) is not False:
+        return best, f"titulo aproximado ({best_score:.0%})"
+    return None, "sin coincidencia fiable"
+
+
 def _tracks_by_absolute_position(tracks: list[dict]) -> dict[int, dict]:
     """Posicion 1..N a lo largo de TODOS los discos de la edicion.
 
@@ -1295,17 +1610,17 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
     files = []
     skipped = []
     local_folder = STAGING_PATH / artist_name / folder_name
+    taken_ids: set = set()
     for c in candidates:
         fname = c["path"].rsplit("/", 1)[-1]
-        m = re.match(r"^(\d{1,3})\s*-\s*", fname)
-        num = int(m.group(1)) if m else None
-        track = track_by_num.get(num) if num is not None else None
-        if track is None and num is not None:
-            # Disco doble: el fichero 15 es la pista 1 del CD2.
-            track = track_by_abs.get(num)
+        track, why = match_file_to_track(
+            fname, local_folder / fname, artist_name, track_by_num, track_by_abs, taken_ids, tracks
+        )
         if track is None:
-            skipped.append(fname)
+            skipped.append(f"{fname} ({why})")
             continue
+        taken_ids.add(track["id"])
+        num = int(track["trackNumber"]) if str(track.get("trackNumber", "")).isdigit() else 1
         try:
             retag_audio_file(local_folder / fname, canonical_artist, album["title"], track.get("title", ""), num)
         except Exception:  # noqa: BLE001
@@ -1346,7 +1661,7 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
     cmd_id = (resp or {}).get("id")
     result_msg = f"Importacion lanzada para {len(files)} pista(s) de '{album['title']}'"
     if skipped:
-        result_msg += f" ({len(skipped)} archivo(s) sin numero de pista reconocible, omitidos)"
+        result_msg += f" ({len(skipped)} omitido(s): {'; '.join(skipped[:3])})"
     if cmd_id and wait:
         for _ in range(10):
             time.sleep(2)
@@ -1553,12 +1868,15 @@ PAGE = """
   .badge.status-none { background: #3a3a3a; color: #999; }
   table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
   td, th { text-align: left; padding: .4rem; border-bottom: 1px solid #2a2a2a; overflow-wrap: break-word; vertical-align: top; }
-  table.releases col.col-release { width: 24%; }
-  table.releases col.col-status { width: 11%; }
-  table.releases col.col-tracks { width: 6%; }
-  table.releases col.col-size { width: 8%; }
-  table.releases col.col-updated { width: 9%; }
-  table.releases col.col-actions { width: 42%; }
+  .table-scroll { overflow-x: auto; }
+  table.releases { min-width: 1100px; }
+  table.releases col.col-release { width: 210px; }
+  table.releases col.col-status { width: 92px; }
+  table.releases col.col-tracks { width: 52px; }
+  table.releases col.col-size { width: 70px; }
+  table.releases col.col-updated { width: 84px; }
+  table.releases col.col-actions { width: auto; }
+  table.releases td:last-child { white-space: nowrap; }
   table.subs col.col-cat { width: 18%; }
   table.subs col.col-artist { width: 18%; }
   table.subs col.col-url { width: 64%; }
@@ -1571,9 +1889,14 @@ PAGE = """
   .msg.err { background: #6b1e1e; }
   a { color: #7ba9ff; }
   small { color: #999; }
-  .btn-row { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
-  .btn-row form { display: flex; gap: .2rem; flex-wrap: wrap; align-items: center; margin: 0; }
-  .btn-row input[type=text] { flex: 1 1 110px; min-width: 90px; max-width: 100%; padding: .25rem .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
+  .btn-row { display: flex; flex-wrap: nowrap; gap: .35rem; align-items: center; }
+  .btn-row .grp { display: flex; gap: .25rem; align-items: center; flex: 0 0 auto; }
+  .btn-row .grp.secondary button, .btn-row .grp.secondary a.ghost-link { opacity: .72; }
+  .btn-row .grp.secondary:hover button, .btn-row .grp.secondary:hover a.ghost-link { opacity: 1; }
+  .btn-row .sep { flex: 0 0 auto; width: 1px; align-self: stretch; background: #3a3a3a; margin: 0 .2rem; }
+  .btn-row .sep.strong { width: 2px; background: #555; margin: 0 .5rem; }
+  .btn-row form { display: flex; gap: .2rem; flex-wrap: nowrap; align-items: center; margin: 0; }
+  .btn-row input[type=text] { flex: 0 0 auto; width: 120px; padding: .25rem .4rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
   .btn-row input[type=number] { width: 3.5rem; flex: 0 0 auto; padding: .25rem .3rem; border-radius: 4px; border: 1px solid #444; background: #1c1c1c; color: #eee; font-size: .8rem; }
   button.ghost, a.ghost-link { background: #333; }
   a.ghost-link { display: inline-block; padding: .2rem .6rem; border-radius: 4px; color: #eee; text-decoration: none; font-size: .85rem; white-space: nowrap; }
@@ -1597,6 +1920,9 @@ PAGE = """
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
 <form method="post" action="{{ url_for('force_run') }}">
   <button type="submit">Forzar descarga de ytdl-sub ahora</button>
+</form>
+<form method="post" action="{{ url_for('verify_library_route') }}">
+  <button class="ghost" type="submit" title="Compara la duracion real de cada fichero con la que Lidarr espera, para detectar audio guardado bajo el titulo de otra cancion">Verificar libreria</button>
 </form>
 <form method="post" action="{{ url_for('retag_library_route') }}" onsubmit="return confirm('Reescribe las etiquetas de toda la libreria con los datos de Lidarr. Arregla artistas duplicados y el Desconocido en Jellyfin/Navidrome. Continuar?');">
   <button class="ghost" type="submit" title="Normaliza ARTIST/ALBUM/TITLE de todos los ficheros ya importados usando los valores canonicos de Lidarr">Normalizar etiquetas de la libreria</button>
@@ -1773,6 +2099,7 @@ PAGE = """
     </form>
     {% endif %}
   </summary>
+  <div class="table-scroll">
   <table class="releases">
     <colgroup>
       <col class="col-release"><col class="col-status"><col class="col-tracks">
@@ -1804,73 +2131,92 @@ PAGE = """
       <td>{{ item.mtime|timeago }}</td>
       <td>
         <div class="btn-row">
-        {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
-        <form method="post" action="{{ url_for('import_now') }}">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <button class="small" type="submit">Importar</button>
-        </form>
-        {% endif %}
-        {% if r.mb_url %}
-        <a class="ghost-link" href="{{ r.mb_url }}" target="_blank">Preparar en MusicBrainz</a>
-        {% endif %}
-        {% if r.suggestion %}
-        <form method="post" action="{{ url_for('link_album') }}">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <input type="hidden" name="mbid_or_url" value="{{ r.suggestion.mbid }}">
-          <button class="small" type="submit" style="background:#8a6d1f;" title="Vincular a este album de Lidarr">&#8594; {{ r.suggestion.title }} ({{ r.suggestion.score }}%)</button>
-        </form>
-        {% endif %}
-        {% if artist.name|norm in lidarr_names and r.lidarr_status == 'none' %}
-        <form method="post" action="{{ url_for('link_album') }}">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <input type="text" name="mbid_or_url" placeholder="MBID o URL de Lidarr/MusicBrainz">
-          <input type="number" name="medium" min="1" value="1" title="Numero de disco/CD (solo si el album tiene varios)">
-          <button class="small ghost" type="submit">Vincular</button>
-        </form>
-        {% endif %}
-        <form method="post" action="{{ url_for('dismiss') }}">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <input type="hidden" name="show_dismissed" value="{{ '1' if show_dismissed else '0' }}">
-          {% if r.dismissed %}
-            <input type="hidden" name="action" value="restore">
-            <button class="small ghost" type="submit">Restaurar</button>
-          {% else %}
-            <input type="hidden" name="action" value="dismiss">
-            <button class="small ghost" type="submit">Descartar</button>
+        <span class="grp" title="1. Descargar">
+          <form method="post" action="{{ url_for('direct_download') }}" onsubmit="return !!this.url.value;">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <input type="text" name="url" placeholder="URL playlist" title="Descarga directa con yt-dlp, sin pasar por el archive de ytdl-sub">
+            <button class="small ghost" type="submit" title="Descarga directa con yt-dlp (util si ytdl-sub se atasca)">&#8681; Descargar</button>
+          </form>
+        </span>
+        <span class="sep"></span>
+        <span class="grp" title="2. Vincular con el album de Lidarr">
+          {% if r.suggestion %}
+          <form method="post" action="{{ url_for('link_album') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <input type="hidden" name="mbid_or_url" value="{{ r.suggestion.mbid }}">
+            <button class="small" type="submit" style="background:#8a6d1f;" title="Vincular a este album de Lidarr">&#8594; {{ r.suggestion.title }} ({{ r.suggestion.score }}%)</button>
+          </form>
           {% endif %}
-        </form>
-        <form method="post" action="{{ url_for('force_redownload') }}" onsubmit="return confirm('Esto borra los archivos locales de esta carpeta y limpia el cache de ytdl-sub para volver a descargarla desde cero. Continuar?');">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <button class="small ghost" type="submit" title="Borra lo local y el cache de ytdl-sub, y relanza la descarga desde cero">Forzar re-descarga</button>
-        </form>
-        {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
-        <form method="post" action="{{ url_for('repair_link') }}">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <button class="small ghost" type="submit" title="Para cuando Lidarr dice que ya importo pero las pistas siguen sin archivo enlazado">Reparar vinculo con Lidarr</button>
-        </form>
-        {% endif %}
-        <form method="post" action="{{ url_for('direct_download') }}" onsubmit="return !!this.url.value;">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <input type="text" name="url" placeholder="URL playlist (descarga directa yt-dlp)" style="width:180px;">
-          <button class="small ghost" type="submit" title="Descarga directa con yt-dlp, sin pasar por el archive de ytdl-sub (util si se atasca)">Descarga directa</button>
-        </form>
-        <form method="post" action="{{ url_for('delete_folder') }}" onsubmit="return confirm('BORRAR definitivamente la carpeta {{ item.album }} y sus {{ item.n_files }} archivo(s) de audio? Esto no se puede deshacer.');">
-          <input type="hidden" name="artist" value="{{ artist.name }}">
-          <input type="hidden" name="folder" value="{{ item.album }}">
-          <button class="small ghost" type="submit" style="color:#c8553d;" title="Borra la carpeta de descargas (para basura que nunca sera un album)">Borrar</button>
-        </form>
+          {% if artist.name|norm in lidarr_names and r.lidarr_status == 'none' %}
+          <form method="post" action="{{ url_for('link_album') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <input type="text" name="mbid_or_url" placeholder="MBID o URL">
+            <input type="number" name="medium" min="1" value="1" title="Numero de disco/CD (solo si el album tiene varios)">
+            <button class="small ghost" type="submit">&#128279; Vincular</button>
+          </form>
+          {% endif %}
+        </span>
+        <span class="sep"></span>
+        <span class="grp" title="3. Importar a Lidarr">
+          {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
+          <form method="post" action="{{ url_for('import_now') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <button class="small" type="submit" title="Emparejar pista a pista y mandar a Lidarr">&#10003; Importar</button>
+          </form>
+          {% endif %}
+        </span>
+        <span class="sep strong"></span>
+        <span class="grp secondary" title="Otras acciones">
+          {% if artist.name|norm in lidarr_names and r.lidarr_status in ('pending', 'partial') %}
+          <form method="post" action="{{ url_for('repair_link') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <button class="small ghost" type="submit" title="Para cuando Lidarr dice que ya importo pero las pistas siguen sin archivo enlazado">Reparar vinculo</button>
+          </form>
+          {% endif %}
+          {% if r.lidarr_title %}
+          <form method="post" action="{{ url_for('fix_slots') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="album" value="{{ r.lidarr_title }}">
+            <button class="small ghost" type="submit" title="Re-empareja por duracion los ficheros ya importados, para cuando el audio esta bajo el titulo de otra cancion">Recolocar pistas</button>
+          </form>
+          {% endif %}
+          <form method="post" action="{{ url_for('force_redownload') }}" onsubmit="return confirm('Esto borra los archivos locales de esta carpeta y limpia el cache de ytdl-sub para volver a descargarla desde cero. Continuar?');">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <button class="small ghost" type="submit" title="Borra lo local y el cache de ytdl-sub, y relanza la descarga desde cero">Forzar re-descarga</button>
+          </form>
+          {% if r.mb_url %}
+          <a class="ghost-link" href="{{ r.mb_url }}" target="_blank" title="Dar de alta el disco en MusicBrainz para que Lidarr pueda verlo">MusicBrainz</a>
+          {% endif %}
+          <form method="post" action="{{ url_for('dismiss') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <input type="hidden" name="show_dismissed" value="{{ '1' if show_dismissed else '0' }}">
+            {% if r.dismissed %}
+              <input type="hidden" name="action" value="restore">
+              <button class="small ghost" type="submit">Restaurar</button>
+            {% else %}
+              <input type="hidden" name="action" value="dismiss">
+              <button class="small ghost" type="submit">Descartar</button>
+            {% endif %}
+          </form>
+          <form method="post" action="{{ url_for('delete_folder') }}" onsubmit="return confirm('BORRAR definitivamente la carpeta {{ item.album }} y sus {{ item.n_files }} archivo(s) de audio? Esto no se puede deshacer.');">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="folder" value="{{ item.album }}">
+            <button class="small ghost" type="submit" style="color:#c8553d;" title="Borra la carpeta de descargas (para basura que nunca sera un album)">Borrar</button>
+          </form>
+        </span>
         </div>
       </td>
     </tr>
     {% endfor %}
   </table>
+  </div>
   </details>
   {% endfor %}
 </details>
@@ -2230,6 +2576,23 @@ def direct_download():
     if not artist or not folder or not url:
         return redirect(url_for("index", message="Falta artista, carpeta o URL.", ok=0))
     ok, msg = direct_ytdlp_download(artist, folder, url)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/verify_library", methods=["POST"])
+def verify_library_route():
+    artist = request.form.get("artist", "").strip() or None
+    ok, msg = verify_library(artist)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/fix_slots", methods=["POST"])
+def fix_slots():
+    artist = request.form.get("artist", "").strip()
+    album = request.form.get("album", "").strip()
+    if not artist or not album:
+        return redirect(url_for("index", message="Falta artista o album.", ok=0))
+    ok, msg = fix_album_slots(artist, album)
     return redirect(url_for("index", message=msg, ok=1 if ok else 0))
 
 
