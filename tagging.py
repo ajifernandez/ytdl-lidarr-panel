@@ -5,12 +5,13 @@ y un .lrc suelto se pierde en cuanto se renombra el audio: por eso todo lo
 importante acaba dentro del propio fichero."""
 
 import re
-
+import threading
+import time
 from pathlib import Path
 
 import requests
 
-from config import LIBRARY_PATH, LRCLIB_URL, local_path
+from config import LIBRARY_PATH, LRCLIB_URL, LYRICS_SWEEP_HOURS, local_path
 
 from lidarr_api import lidarr_get
 
@@ -245,7 +246,11 @@ def _fetch_lrclib(artist: str, title: str, album: str, duration: float | None) -
         return None
     return data.get("syncedLyrics") or data.get("plainLyrics") or None
 
-def sync_lyrics(artist_name: str | None = None, fetch_missing: bool = True) -> tuple[bool, str]:
+def sync_lyrics(
+    artist_name: str | None = None,
+    fetch_missing: bool = True,
+    album_id: int | None = None,
+) -> tuple[bool, str]:
     """Deja las letras dentro de los ficheros, para que se vean en Navidrome
     y en Amperfy.
 
@@ -254,6 +259,10 @@ def sync_lyrics(artist_name: str | None = None, fetch_missing: bool = True) -> t
        por duracion con el audio de la misma carpeta.
     3) Descarga de LRCLIB las que falten, usando artista/titulo/duracion de
        Lidarr para no traer la letra de otra version.
+
+    Con `album_id` se limita a un solo album: eso es lo que se usa justo
+    despues de importar, donde son cuatro llamadas y no merece la pena barrer
+    la libreria entera.
     """
     try:
         artists = lidarr_get("/artist")
@@ -279,6 +288,8 @@ def sync_lyrics(artist_name: str | None = None, fetch_missing: bool = True) -> t
         except requests.RequestException:
             continue
         for t in tracks:
+            if album_id is not None and t.get("albumId") != album_id:
+                continue
             fid = t.get("trackFileId")
             if not fid or fid not in tfiles:
                 continue
@@ -350,3 +361,25 @@ def sync_lyrics(artist_name: str | None = None, fetch_missing: bool = True) -> t
     if missing:
         msg += " Ej.: " + "; ".join(missing[:3])
     return True, msg
+
+
+def _lyrics_sweep_loop() -> None:
+    while True:
+        time.sleep(LYRICS_SWEEP_HOURS * 3600)
+        try:
+            _ok, msg = sync_lyrics()
+            print(f"[letras] repaso periodico: {msg}", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[letras] el repaso periodico fallo: {exc}", flush=True)
+
+
+def start_lyrics_sweep() -> str:
+    """Repaso de fondo cada LYRICS_SWEEP_HOURS horas.
+
+    Solo pide a LRCLIB las que sigan sin letra, asi que reintenta las que
+    antes no estaban (LRCLIB va anadiendo con el tiempo) sin repetir trabajo
+    sobre las que ya la tienen dentro."""
+    if LYRICS_SWEEP_HOURS <= 0:
+        return "Repaso de letras desactivado (LYRICS_SWEEP_HOURS=0)."
+    threading.Thread(target=_lyrics_sweep_loop, daemon=True).start()
+    return f"Repaso de letras cada {LYRICS_SWEEP_HOURS:g} h."

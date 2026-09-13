@@ -44,7 +44,7 @@ from notifications import notify_telegram
 from staging import scan_staging
 from state import get_override, load_dismissed, load_overrides, save_overrides
 from ytmusic import classify_release
-from tagging import retag_audio_file, retag_library
+from tagging import retag_audio_file, retag_library, sync_lyrics
 
 
 def verify_library(artist_name: str | None = None) -> tuple[bool, str]:
@@ -982,6 +982,14 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
                     f"\u2705 Importado: {canonical_artist} - {album['title']} "
                     f"({stats.get('trackFileCount', 0)}/{stats.get('totalTrackCount', 0)} pistas)"
                 )
+                # Las letras, solo de este album: son cuatro llamadas a
+                # LRCLIB y asi lo nuevo entra ya con letra, sin tener que
+                # acordarse de pulsar nada.
+                try:
+                    _ok, lyr = sync_lyrics(canonical_artist, album_id=album["id"])
+                    result_msg += f" | {lyr}"
+                except Exception:  # noqa: BLE001
+                    pass
         except Exception:  # noqa: BLE001
             pass
     return True, result_msg

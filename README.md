@@ -102,7 +102,8 @@ hasta el final. El reproductor muestra un titulo y suena otra cosa.
 
 - **Sincronizar letras** — mete la letra dentro de cada fichero (Navidrome y
   Amperfy la leen de ahi) y baja de LRCLIB las que falten. Un `.lrc` suelto se
-  pierde en cuanto se renombra el audio; embebida, no.
+  pierde en cuanto se renombra el audio; embebida, no. **No hace falta
+  pulsarlo para lo nuevo**: ver abajo.
 - **Revisar sueltos** — lista los ficheros de audio tirados en la raiz de cada
   artista, fuera de cualquier album.
 - **Apartar duplicados sueltos** — mueve (no borra) a `<staging>/_sueltos/` los
@@ -188,6 +189,26 @@ la digital de 26 pistas y YouTube Music sirve las 16 del disco original, el
 album se queda incompleto para siempre **y** las pistas entran corridas.
 **Elegir edicion** mira las duraciones de lo que hay en disco y se queda con la
 edicion que cuadra.
+
+---
+
+## Las letras se piden solas
+
+No hay que acordarse de pulsar nada:
+
+- **Al importar un album**, el panel pide las letras de ese album y solo de
+  ese. Son cuatro llamadas a LRCLIB y no retrasa la importacion de forma
+  apreciable.
+- **Cada 12 h** repasa la libreria entera buscando las que sigan sin letra.
+  Reintentar tiene sentido porque LRCLIB va anadiendo letras con el tiempo, y
+  como solo mira las que faltan no repite trabajo.
+
+El intervalo se cambia con `LYRICS_SWEEP_HOURS` en el `compose.yaml`; con `0`
+se desactiva el repaso y las letras solo se piden al importar. El boton
+**Sincronizar letras** sigue estando para forzarlo a mano.
+
+Las letras van **dentro del fichero**, no en un `.lrc` al lado: un `.lrc` se
+queda huerfano en cuanto Lidarr o la recolocacion renombran el audio.
 
 ---
 

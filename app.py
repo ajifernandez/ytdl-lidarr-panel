@@ -59,7 +59,7 @@ from staging import (
     list_artists,
     scan_staging,
 )
-from tagging import retag_library, sync_lyrics
+from tagging import retag_library, start_lyrics_sweep, sync_lyrics
 from templates import PAGE
 from ytmusic import (
     build_musicbrainz_seed_url,
@@ -445,4 +445,5 @@ def import_now_bulk():
     return redirect(url_for("index", message=msg, ok=1 if ok else 0))
 
 if __name__ == "__main__":
+    print(f"[letras] {start_lyrics_sweep()}", flush=True)
     app.run(host="0.0.0.0", port=5000)

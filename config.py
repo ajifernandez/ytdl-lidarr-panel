@@ -73,6 +73,11 @@ QUARANTINE_PATH = STAGING_PATH / "_sueltos"
 
 LRCLIB_URL = "https://lrclib.net/api/get"
 
+# Cada cuantas horas repasa el panel la libreria buscando letras que falten.
+# LRCLIB va anadiendo letras con el tiempo, asi que reintentar tiene sentido.
+# Con 0 se desactiva el repaso y las letras solo se piden al importar.
+LYRICS_SWEEP_HOURS = float(os.environ.get("LYRICS_SWEEP_HOURS", "12"))
+
 
 # Por encima de este parecido damos el emparejamiento por bueno sin preguntar.
 AUTO_MATCH_THRESHOLD = 0.93
