@@ -595,6 +595,478 @@ def verify_library(artist_name: str | None = None) -> tuple[bool, str]:
     return False, head + " | ".join(problems[:12]) + (" ..." if len(problems) > 12 else "")
 
 
+def choose_best_release(artist_name: str, album_title: str) -> tuple[bool, str]:
+    """Cambia la edicion (release) monitorizada del album a la que mejor
+    encaja con los ficheros que hay en disco.
+
+    MusicBrainz suele tener varias ediciones del mismo disco (CD simple,
+    2xCD, digital con bonus...). Si Lidarr monitoriza una de 26 pistas y lo
+    que trae YouTube Music son las 16 del disco original, el album se queda
+    para siempre "incompleto" y las pistas se colocan corridas. Aqui se elige
+    la edicion cuyo numero de pistas y duraciones cuadran con lo descargado.
+    """
+    artist_id = lidarr_artist_id(artist_name)
+    if artist_id is None:
+        return False, f"'{artist_name}' no esta en Lidarr."
+    try:
+        albums = lidarr_albums_for_artist(artist_id)
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo albumes: {exc}"
+    target = _normalize(clean_title(album_title))
+    album = next((a for a in albums if _normalize(a["title"]) == target), None) or match_album(
+        album_title, albums
+    )
+    if album is None:
+        return False, f"No encuentro el album '{album_title}' en Lidarr."
+
+    releases = album.get("releases") or []
+    if len(releases) < 2:
+        return False, f"'{album['title']}' solo tiene una edicion en MusicBrainz, no hay nada que elegir."
+
+    current_id = monitored_release_id(album)
+    try:
+        tfiles = {f["id"]: f for f in lidarr_get("/trackfile", artistId=artist_id)}
+        current_tracks = lidarr_get("/track", albumReleaseId=current_id) if current_id else []
+    except requests.RequestException as exc:
+        return False, f"Fallo leyendo pistas: {exc}"
+
+    durations = []
+    folder = ""
+    for t in current_tracks:
+        fid = t.get("trackFileId")
+        if fid and fid in tfiles:
+            path = tfiles[fid].get("path") or ""
+            if path and not folder:
+                folder = path.rsplit("/", 1)[0]
+            d = _file_duration(path)
+            if d:
+                durations.append(d)
+    if not durations:
+        return False, (
+            f"'{album['title']}' no tiene ficheros con duracion legible; "
+            "sin eso no puedo saber que edicion es la buena."
+        )
+
+    scored = []
+    for rel in releases:
+        try:
+            ts = lidarr_get("/track", albumReleaseId=rel["id"])
+        except requests.RequestException:
+            continue
+        pool = [(t.get("duration") or 0) / 1000 for t in ts]
+        hits = 0
+        for d in durations:
+            cands = [(abs(d - e), k) for k, e in enumerate(pool) if e and abs(d - e) <= DURATION_TOLERANCE_S]
+            if cands:
+                hits += 1
+                pool[min(cands)[1]] = None
+        count = rel.get("trackCount") or len(ts)
+        # Primero: cuantos ficheros encajan. Luego: que la edicion no tenga
+        # pistas de sobra (una edicion con bonus deja el album incompleto
+        # para siempre). Por ultimo, preferimos Digital Media, que es lo que
+        # sirve YouTube Music.
+        scored.append(
+            (
+                hits,
+                -abs(count - len(durations)),
+                1 if (rel.get("format") or "").lower().startswith("digital") else 0,
+                rel,
+            )
+        )
+    if not scored:
+        return False, f"No pude leer las ediciones de '{album['title']}'."
+    scored.sort(key=lambda x: (x[0], x[1], x[2]), reverse=True)
+    best = scored[0][3]
+
+    if best["id"] == current_id:
+        return True, (
+            f"'{album['title']}' ya esta en la mejor edicion disponible "
+            f"({best.get('trackCount')} pistas, {best.get('format')})."
+        )
+
+    for rel in album["releases"]:
+        rel["monitored"] = rel["id"] == best["id"]
+    try:
+        lidarr_put(f"/album/{album['id']}", album)
+    except Exception as exc:  # noqa: BLE001
+        return False, f"Lidarr rechazo el cambio de edicion: {exc}"
+
+    old = next((r for r in releases if r["id"] == current_id), {})
+    head = (
+        f"'{album['title']}': edicion cambiada de {old.get('trackCount', '?')} a "
+        f"{best.get('trackCount')} pistas ({best.get('format')}), "
+        f"{scored[0][0]}/{len(durations)} ficheros casan por duracion."
+    )
+    # Al cambiar de edicion Lidarr suelta los ficheros: hay que volver a
+    # enlazarlos con las pistas de la edicion nueva.
+    if not folder:
+        return True, head + " No se donde estan los ficheros para re-enlazarlos."
+    try:
+        album = next(
+            (a for a in lidarr_albums_for_artist(artist_id) if a["id"] == album["id"]), album
+        )
+    except requests.RequestException:
+        pass
+    n, skipped = relink_library_folder(artist_name, album, folder, artist_id)
+    msg = head + f" Re-enlazados {n} fichero(s)."
+    if skipped:
+        msg += f" Sin enlazar: {'; '.join(skipped[:3])}"
+    if n:
+        ok2, slots = fix_album_slots(artist_name, album["title"])
+        msg += f" {slots}"
+    notify_telegram(f"\U0001f4bf Edicion corregida: {artist_name} - {album['title']} ({n} pista(s))")
+    return bool(n), msg
+
+
+# La cuarentena NO puede vivir dentro de la libreria: Lidarr indexa esa
+# carpeta y volveria a enlazar los ficheros apartados, y Navidrome/Jellyfin
+# los mostrarian como un album fantasma. Va al lado del staging.
+QUARANTINE_PATH = STAGING_PATH / "_sueltos"
+
+
+LRCLIB_URL = "https://lrclib.net/api/get"
+
+
+def _write_lyrics_tag(path: Path, text: str) -> bool:
+    """Mete la letra dentro del fichero.
+
+    Navidrome y Amperfy leen primero la letra embebida; un .lrc suelto se
+    pierde en cuanto se renombra el audio (que es justo lo que hace la
+    recolocacion de pistas), asi que la guardamos dentro."""
+    try:
+        from mutagen import File as MutagenFile
+        from mutagen.id3 import ID3, USLT
+
+        if path.suffix.lower() == ".mp3":
+            try:
+                tags = ID3(path)
+            except Exception:  # noqa: BLE001
+                from mutagen.id3 import ID3NoHeaderError  # noqa: F401
+
+                tags = ID3()
+            tags.delall("USLT")
+            tags.add(USLT(encoding=3, lang="spa", desc="", text=text))
+            tags.save(path)
+            return True
+        audio = MutagenFile(path)
+        if audio is None:
+            return False
+        if audio.tags is None:
+            audio.add_tags()
+        audio.tags["LYRICS"] = text
+        audio.save()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _read_lyrics_tag(path: Path) -> bool:
+    try:
+        from mutagen import File as MutagenFile
+
+        audio = MutagenFile(path)
+        tags = getattr(audio, "tags", None)
+        if not tags:
+            return False
+        keys = [str(k).lower() for k in tags.keys()]
+        return any("lyric" in k or k.startswith("uslt") for k in keys)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _fetch_lrclib(artist: str, title: str, album: str, duration: float | None) -> str | None:
+    """Busca la letra en LRCLIB (publico, sin clave). Se pide con la duracion
+    para no traer la letra de otra version de la misma cancion."""
+    params = {"artist_name": artist, "track_name": title, "album_name": album}
+    if duration:
+        params["duration"] = int(round(duration))
+    try:
+        resp = requests.get(LRCLIB_URL, params=params, timeout=20,
+                            headers={"User-Agent": "ytdl-lidarr-panel"})
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+    except Exception:  # noqa: BLE001
+        return None
+    return data.get("syncedLyrics") or data.get("plainLyrics") or None
+
+
+def sync_lyrics(artist_name: str | None = None, fetch_missing: bool = True) -> tuple[bool, str]:
+    """Deja las letras dentro de los ficheros, para que se vean en Navidrome
+    y en Amperfy.
+
+    1) Embebe los .lrc que ya hay al lado del audio.
+    2) Recupera los .lrc que quedaron huerfanos al renombrar, emparejandolos
+       por duracion con el audio de la misma carpeta.
+    3) Descarga de LRCLIB las que falten, usando artista/titulo/duracion de
+       Lidarr para no traer la letra de otra version.
+    """
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException as exc:
+        return False, f"Fallo hablando con Lidarr: {exc}"
+    if artist_name:
+        target = _normalize(artist_name)
+        artists = [a for a in artists if _normalize(a["artistName"]) == target]
+        if not artists:
+            return False, f"'{artist_name}' no esta en Lidarr."
+
+    embedded_local = 0
+    embedded_orphan = 0
+    downloaded = 0
+    already = 0
+    missing: list[str] = []
+
+    for art in artists:
+        try:
+            albums = {a["id"]: a for a in lidarr_get("/album", artistId=art["id"])}
+            tracks = lidarr_get("/track", artistId=art["id"])
+            tfiles = {f["id"]: f for f in lidarr_get("/trackfile", artistId=art["id"])}
+        except requests.RequestException:
+            continue
+        for t in tracks:
+            fid = t.get("trackFileId")
+            if not fid or fid not in tfiles:
+                continue
+            path = local_path(tfiles[fid].get("path") or "")
+            if not path.is_file():
+                continue
+            if _read_lyrics_tag(path):
+                already += 1
+                continue
+
+            # 1) .lrc con el mismo nombre
+            text = None
+            source = None
+            lrc = path.with_suffix(".lrc")
+            if not lrc.is_file():
+                lrc = path.with_suffix(".txt")
+            if lrc.is_file():
+                try:
+                    text = lrc.read_text(encoding="utf-8", errors="replace")
+                    source = "local"
+                except OSError:
+                    text = None
+
+            # 2) .lrc huerfano en la misma carpeta, emparejado por duracion
+            if not text:
+                duration = _file_duration(path)
+                if duration:
+                    for cand in path.parent.glob("*.lrc"):
+                        if cand.with_suffix(path.suffix).is_file():
+                            continue  # ya es de otro audio
+                        num = cand.name.split(" - ", 1)[0].strip()
+                        if num.isdigit() and int(num) == (t.get("trackNumber") or -1):
+                            try:
+                                text = cand.read_text(encoding="utf-8", errors="replace")
+                                source = "orphan"
+                            except OSError:
+                                text = None
+                            break
+
+            # 3) LRCLIB
+            if not text and fetch_missing:
+                album = albums.get(t.get("albumId"), {})
+                text = _fetch_lrclib(
+                    art["artistName"],
+                    str(t.get("title") or ""),
+                    str(album.get("title") or ""),
+                    (t.get("duration") or 0) / 1000 or _file_duration(path),
+                )
+                source = "lrclib" if text else None
+
+            if not text or not text.strip():
+                missing.append(f"{art['artistName']} - {t.get('title')}")
+                continue
+            if _write_lyrics_tag(path, text.strip()):
+                if source == "local":
+                    embedded_local += 1
+                elif source == "orphan":
+                    embedded_orphan += 1
+                else:
+                    downloaded += 1
+            else:
+                missing.append(f"{art['artistName']} - {t.get('title')} (no pude escribir la etiqueta)")
+
+    msg = (
+        f"Letras: {embedded_local} embebidas de .lrc locales, {embedded_orphan} recuperadas de .lrc "
+        f"huerfanos, {downloaded} descargadas de LRCLIB, {already} ya la tenian. "
+        f"Sin letra: {len(missing)}."
+    )
+    if missing:
+        msg += " Ej.: " + "; ".join(missing[:3])
+    return True, msg
+
+
+def find_loose_files() -> dict[str, dict]:
+    """Ficheros de audio tirados sueltos en la raiz de la carpeta de un
+    artista, fuera de cualquier album.
+
+    Son restos de importaciones fallidas. Navidrome y Jellyfin los muestran
+    como un album fantasma y, cuando el mismo audio existe tambien dentro de
+    su carpeta de album, cada cancion sale duplicada.
+
+    Devuelve, por artista, cuales son duplicado exacto de algo ya bien
+    colocado (se pueden apartar) y cuales no existen en ningun album (esos
+    hay que importarlos, no tirarlos).
+    """
+    out: dict[str, dict] = {}
+    if not LIBRARY_PATH.is_dir():
+        return out
+    for artist_dir in sorted(LIBRARY_PATH.iterdir()):
+        if not artist_dir.is_dir() or artist_dir.name.startswith("_"):
+            continue
+        loose = [f for f in sorted(artist_dir.iterdir()) if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS]
+        if not loose:
+            continue
+        inside: dict[int, str] = {}
+        for sub in artist_dir.iterdir():
+            if not sub.is_dir():
+                continue
+            for f in sub.iterdir():
+                if f.is_file() and f.suffix.lower() in AUDIO_EXTENSIONS:
+                    d = _file_duration(f)
+                    if d:
+                        inside.setdefault(round(d), f"{sub.name}/{f.name}")
+        dups, uniques = [], []
+        for f in loose:
+            d = _file_duration(f)
+            twin = None
+            if d:
+                for k in (round(d) - 1, round(d), round(d) + 1):
+                    if k in inside:
+                        twin = inside[k]
+                        break
+            (dups if twin else uniques).append((f, twin))
+        out[artist_dir.name] = {"duplicates": dups, "uniques": uniques}
+    return out
+
+
+def tidy_loose_files(apply: bool = False) -> tuple[bool, str]:
+    """Aparta los sueltos que son duplicado exacto de una pista ya colocada.
+
+    No borra: los mueve a '<libreria>/_sueltos/<artista>/', asi que siempre
+    se pueden recuperar. Los que no tienen equivalente se dejan donde estan
+    y se listan, porque esos son musica que solo existe suelta.
+    """
+    report = find_loose_files()
+    if not report:
+        return True, "No hay ficheros sueltos en la raiz de ningun artista."
+
+    total_dup = sum(len(v["duplicates"]) for v in report.values())
+    total_uni = sum(len(v["uniques"]) for v in report.values())
+    if not apply:
+        detail = "; ".join(
+            f"{a}: {len(v['duplicates'])} dup / {len(v['uniques'])} unicos"
+            for a, v in report.items()
+        )
+        return True, (
+            f"{total_dup} suelto(s) son duplicado de una pista ya colocada y se pueden apartar; "
+            f"{total_uni} no existen en ningun album (esos hay que importarlos). {detail}"
+        )
+
+    moved, errors = 0, []
+    touched_artists: set[str] = set()
+    for artist, data in report.items():
+        if not data["duplicates"]:
+            continue
+        dest_dir = QUARANTINE_PATH / artist
+        try:
+            dest_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            errors.append(f"{artist}: {exc}")
+            continue
+        for path, _twin in data["duplicates"]:
+            dest = dest_dir / path.name
+            n = 1
+            while dest.exists():
+                dest = dest_dir / f"{path.stem} ({n}){path.suffix}"
+                n += 1
+            try:
+                path.rename(dest)
+                moved += 1
+                touched_artists.add(artist)
+            except OSError as exc:
+                errors.append(f"{path.name}: {exc}")
+
+    for artist in touched_artists:
+        aid = lidarr_artist_id(artist)
+        if aid is not None:
+            try:
+                lidarr_post("/command", {"name": "RescanFolders", "artistIds": [aid]})
+            except Exception:  # noqa: BLE001
+                pass
+
+    msg = (
+        f"Apartados {moved} duplicado(s) sueltos a '{QUARANTINE_PATH}/' "
+        f"(no se ha borrado nada). Quedan {total_uni} suelto(s) sin equivalente en ningun album; "
+        "esos hay que importarlos."
+    )
+    if errors:
+        msg += f" Errores: {'; '.join(errors[:3])}"
+    if moved:
+        notify_telegram(f"\U0001f9f9 Limpieza: {moved} duplicado(s) sueltos apartados")
+    return (not errors), msg
+
+
+def relink_library_folder(
+    artist_name: str, album: dict, folder: str, artist_id: int
+) -> tuple[int, list[str]]:
+    """Enlaza los ficheros de una carpeta de la libreria con las pistas del
+    album, emparejando por titulo y duracion. Se usa despues de cambiar de
+    edicion, cuando Lidarr se queda con el album sin ningun fichero."""
+    release_id = monitored_release_id(album)
+    if release_id is None:
+        return 0, ["el album no tiene edicion monitorizada"]
+    try:
+        tracks = lidarr_get("/track", albumReleaseId=release_id)
+        candidates = lidarr_get("/manualimport", folder=folder, filterExistingFiles="false")
+    except requests.RequestException as exc:
+        return 0, [f"Lidarr: {exc}"]
+    if not candidates:
+        return 0, [f"Lidarr no ve ficheros en '{folder}'"]
+
+    track_by_abs = _tracks_by_absolute_position(tracks)
+    track_by_num = {int(t["trackNumber"]): t for t in tracks if str(t.get("trackNumber", "")).isdigit()}
+    files, skipped, taken = [], [], set()
+    for c in candidates:
+        fname = c["path"].rsplit("/", 1)[-1]
+        track, why = match_file_to_track(
+            fname, Path(c["path"]), artist_name, track_by_num, track_by_abs, taken, tracks
+        )
+        if track is None:
+            skipped.append(f"{fname} ({why})")
+            continue
+        taken.add(track["id"])
+        files.append(
+            {
+                "id": c["id"],
+                "path": c["path"],
+                "artistId": artist_id,
+                "albumId": album["id"],
+                "albumReleaseId": release_id,
+                "trackIds": [track["id"]],
+                "quality": c["quality"],
+                "disableReleaseSwitching": False,
+            }
+        )
+    if not files:
+        return 0, skipped or ["ningun fichero encajo con las pistas"]
+    status, resp = lidarr_post("/command", {"name": "ManualImport", "files": files, "importMode": "move"})
+    if status not in (200, 201):
+        return 0, [f"Lidarr rechazo la importacion ({status})"]
+    cmd_id = (resp or {}).get("id")
+    if cmd_id:
+        for _ in range(15):
+            time.sleep(2)
+            try:
+                if lidarr_get(f"/command/{cmd_id}").get("status") == "completed":
+                    break
+            except requests.RequestException:
+                break
+    return len(files), skipped
+
+
 def fix_album_slots(artist_name: str, album_title: str) -> tuple[bool, str]:
     """Recoloca por duracion los ficheros que YA estan en la libreria.
 
@@ -864,6 +1336,11 @@ def repair_lidarr_link(artist_name: str, folder_name: str) -> tuple[bool, str]:
 
     _mbid, medium = get_override(artist_name, folder_name)
     track_by_abs = _tracks_by_absolute_position(tracks)
+    # El numero que lleva el nombre del fichero se interpreta dentro del disco
+    # indicado, pero el emparejamiento por titulo y duracion mira el album
+    # entero: una carpeta de YouTube Music suele traer pistas de los dos CDs
+    # mezcladas, y limitarlo a un disco dejaba fuera la mitad.
+    all_tracks = tracks
     tracks = [t for t in tracks if t.get("mediumNumber", 1) == medium]
     track_by_num = {int(t["trackNumber"]): t for t in tracks if str(t.get("trackNumber", "")).isdigit()}
 
@@ -887,7 +1364,7 @@ def repair_lidarr_link(artist_name: str, folder_name: str) -> tuple[bool, str]:
     for c in candidates:
         fname = c["path"].rsplit("/", 1)[-1]
         track, why = match_file_to_track(
-            fname, Path(c["path"]), artist_name, track_by_num, track_by_abs, taken_ids, tracks
+            fname, Path(c["path"]), artist_name, track_by_num, track_by_abs, taken_ids, all_tracks
         )
         if track is None:
             skipped.append(f"{fname} ({why})")
@@ -1590,6 +2067,11 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
 
     _mbid, medium = get_override(artist_name, folder_name)
     track_by_abs = _tracks_by_absolute_position(tracks)
+    # El numero que lleva el nombre del fichero se interpreta dentro del disco
+    # indicado, pero el emparejamiento por titulo y duracion mira el album
+    # entero: una carpeta de YouTube Music suele traer pistas de los dos CDs
+    # mezcladas, y limitarlo a un disco dejaba fuera la mitad.
+    all_tracks = tracks
     tracks = [t for t in tracks if t.get("mediumNumber", 1) == medium]
     track_by_num = {int(t["trackNumber"]): t for t in tracks if str(t.get("trackNumber", "")).isdigit()}
 
@@ -1614,7 +2096,7 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
     for c in candidates:
         fname = c["path"].rsplit("/", 1)[-1]
         track, why = match_file_to_track(
-            fname, local_folder / fname, artist_name, track_by_num, track_by_abs, taken_ids, tracks
+            fname, local_folder / fname, artist_name, track_by_num, track_by_abs, taken_ids, all_tracks
         )
         if track is None:
             skipped.append(f"{fname} ({why})")
@@ -1921,6 +2403,16 @@ PAGE = """
 <form method="post" action="{{ url_for('force_run') }}">
   <button type="submit">Forzar descarga de ytdl-sub ahora</button>
 </form>
+<form method="post" action="{{ url_for('sync_lyrics_route') }}" onsubmit="return confirm('Embebe las letras dentro de los ficheros y descarga de LRCLIB las que falten. Puede tardar varios minutos. Continuar?');">
+  <button class="ghost" type="submit" title="Mete la letra dentro del fichero para que se vea en Navidrome y Amperfy, y descarga de LRCLIB las que falten">Sincronizar letras</button>
+</form>
+<form method="post" action="{{ url_for('tidy_loose') }}">
+  <button class="ghost" type="submit" title="Lista los ficheros de audio tirados sueltos en la raiz de cada artista, que salen como album fantasma y duplican canciones">Revisar sueltos</button>
+</form>
+<form method="post" action="{{ url_for('tidy_loose') }}" onsubmit="return confirm('Aparta a la carpeta _sueltos los ficheros sueltos que son duplicado exacto de una pista ya colocada. No borra nada. Continuar?');">
+  <input type="hidden" name="apply" value="1">
+  <button class="ghost" type="submit" title="Mueve (no borra) los duplicados sueltos a <libreria>/_sueltos/">Apartar duplicados sueltos</button>
+</form>
 <form method="post" action="{{ url_for('verify_library_route') }}">
   <button class="ghost" type="submit" title="Compara la duracion real de cada fichero con la que Lidarr espera, para detectar audio guardado bajo el titulo de otra cancion">Verificar libreria</button>
 </form>
@@ -2183,6 +2675,11 @@ PAGE = """
             <input type="hidden" name="artist" value="{{ artist.name }}">
             <input type="hidden" name="album" value="{{ r.lidarr_title }}">
             <button class="small ghost" type="submit" title="Re-empareja por duracion los ficheros ya importados, para cuando el audio esta bajo el titulo de otra cancion">Recolocar pistas</button>
+          </form>
+          <form method="post" action="{{ url_for('choose_release') }}">
+            <input type="hidden" name="artist" value="{{ artist.name }}">
+            <input type="hidden" name="album" value="{{ r.lidarr_title }}">
+            <button class="small ghost" type="submit" title="Cambia la edicion de MusicBrainz que monitoriza Lidarr a la que cuadra con lo descargado (evita albumes eternamente incompletos)">Elegir edicion</button>
           </form>
           {% endif %}
           <form method="post" action="{{ url_for('force_redownload') }}" onsubmit="return confirm('Esto borra los archivos locales de esta carpeta y limpia el cache de ytdl-sub para volver a descargarla desde cero. Continuar?');">
@@ -2583,6 +3080,30 @@ def direct_download():
 def verify_library_route():
     artist = request.form.get("artist", "").strip() or None
     ok, msg = verify_library(artist)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/sync_lyrics", methods=["POST"])
+def sync_lyrics_route():
+    artist = request.form.get("artist", "").strip() or None
+    ok, msg = sync_lyrics(artist)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/tidy_loose", methods=["POST"])
+def tidy_loose():
+    apply = request.form.get("apply") == "1"
+    ok, msg = tidy_loose_files(apply=apply)
+    return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+
+
+@app.route("/choose_release", methods=["POST"])
+def choose_release():
+    artist = request.form.get("artist", "").strip()
+    album = request.form.get("album", "").strip()
+    if not artist or not album:
+        return redirect(url_for("index", message="Falta artista o album.", ok=0))
+    ok, msg = choose_best_release(artist, album)
     return redirect(url_for("index", message=msg, ok=1 if ok else 0))
 
 
