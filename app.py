@@ -610,11 +610,7 @@ def repair_lidarr_link(artist_name: str, folder_name: str) -> tuple[bool, str]:
         return False, f"Fallo leyendo pistas de Lidarr: {exc}"
 
     _mbid, medium = get_override(artist_name, folder_name)
-    all_tracks = sorted(
-        (t for t in tracks if str(t.get("trackNumber", "")).isdigit()),
-        key=lambda t: (t.get("mediumNumber", 1), int(t["trackNumber"])),
-    )
-    track_by_abs = {i + 1: t for i, t in enumerate(all_tracks)}
+    track_by_abs = _tracks_by_absolute_position(tracks)
     tracks = [t for t in tracks if t.get("mediumNumber", 1) == medium]
     track_by_num = {int(t["trackNumber"]): t for t in tracks if str(t.get("trackNumber", "")).isdigit()}
 
@@ -797,7 +793,7 @@ _FOLDER_NOISE = re.compile(
 )
 _PAREN_NOISE = re.compile(
     r"\s*[\(\[](?:remasterizado|remastered|deluxe|edicion especial|special edition|"
-    r"bonus track[s]?|version extendida|explicit)[^\)\]]*[\)\]]",
+    r"bonus track[s]?|version extendida|explicit|album|lp|ep)[^\)\]]*[\)\]]",
     re.IGNORECASE,
 )
 
@@ -1235,6 +1231,26 @@ def monitored_release_id(album: dict) -> int | None:
     return releases[0]["id"] if releases else None
 
 
+def _tracks_by_absolute_position(tracks: list[dict]) -> dict[int, dict]:
+    """Posicion 1..N a lo largo de TODOS los discos de la edicion.
+
+    Cubre dos casos en los que el numero de pista del fichero no vale tal cual:
+    los discos dobles (ytdl-sub numera 01..28 seguidos mientras Lidarr numera
+    1..14 por cada CD) y las ediciones en vinilo, donde Lidarr numera por cara
+    ('A1'..'A5', 'B1'..'B5') y no hay ningun numero que emparejar."""
+
+    def key(item):
+        idx, t = item
+        num = t.get("absoluteTrackNumber")
+        if not isinstance(num, int):
+            raw = str(t.get("trackNumber", ""))
+            num = int(raw) if raw.isdigit() else idx + 1
+        return (t.get("mediumNumber", 1), num)
+
+    ordered = [t for _, t in sorted(enumerate(tracks), key=key)]
+    return {i + 1: t for i, t in enumerate(ordered)}
+
+
 def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple[bool, str]:
     artist_id = lidarr_artist_id(artist_name)
     if artist_id is None:
@@ -1258,15 +1274,7 @@ def import_album(artist_name: str, folder_name: str, wait: bool = True) -> tuple
         return False, f"Fallo leyendo pistas de Lidarr: {exc}"
 
     _mbid, medium = get_override(artist_name, folder_name)
-    all_tracks = sorted(
-        (t for t in tracks if str(t.get("trackNumber", "")).isdigit()),
-        key=lambda t: (t.get("mediumNumber", 1), int(t["trackNumber"])),
-    )
-    # Posicion absoluta a lo largo de TODOS los discos: para un disco doble,
-    # ytdl-sub numera los ficheros 01..28 seguidos mientras que Lidarr los
-    # tiene como 1..14 del CD1 y 1..14 del CD2. Sin esto solo entraba la
-    # primera mitad del album.
-    track_by_abs = {i + 1: t for i, t in enumerate(all_tracks)}
+    track_by_abs = _tracks_by_absolute_position(tracks)
     tracks = [t for t in tracks if t.get("mediumNumber", 1) == medium]
     track_by_num = {int(t["trackNumber"]): t for t in tracks if str(t.get("trackNumber", "")).isdigit()}
 
