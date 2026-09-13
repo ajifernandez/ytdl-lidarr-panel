@@ -47,6 +47,7 @@ from library import (
     import_album,
     import_bulk,
     repair_lidarr_link,
+    tidy_duplicate_tracks,
     tidy_loose_files,
     verify_library,
 )
@@ -412,6 +413,16 @@ def sync_lyrics_route():
     artist = request.form.get("artist", "").strip() or None
     jobs.lanzar("letras", f"Sincronizar letras{(': ' + artist) if artist else ''}", sync_lyrics, artist)
     return redirect(url_for("index", message="Buscando letras. El resultado sale arriba, en Actividad.", ok=1))
+
+@app.route("/tidy_dupes", methods=["POST"])
+def tidy_dupes():
+    apply = request.form.get("apply") == "1"
+    if not apply:
+        ok, msg = tidy_duplicate_tracks(apply=False)
+        return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("limpieza", "Apartar canciones duplicadas", tidy_duplicate_tracks, True)
+    return redirect(url_for("index", message="Apartando copias duplicadas. El resultado sale arriba, en Actividad.", ok=1))
+
 
 @app.route("/tidy_loose", methods=["POST"])
 def tidy_loose():

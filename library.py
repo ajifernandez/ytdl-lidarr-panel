@@ -6,6 +6,7 @@ restos de importaciones fallidas."""
 
 import os
 import re
+import shutil
 import time
 from pathlib import Path
 
@@ -246,6 +247,169 @@ def choose_best_release(artist_name: str, album_title: str) -> tuple[bool, str]:
         msg += f" {slots}"
     notify_telegram(f"\U0001f4bf Edicion corregida: {artist_name} - {album['title']} ({n} pista(s))")
     return bool(n), msg
+
+
+# Orden de preferencia cuando la misma cancion esta en varios formatos:
+# lossless primero, y el resto por calidad habitual. Es el criterio por
+# defecto de una libreria de musica; como la limpieza mueve a cuarentena en
+# vez de borrar, siempre se puede deshacer.
+PREFERENCIA_FORMATO = [".flac", ".wav", ".m4a", ".mp3", ".aac", ".ogg", ".opus", ".webm"]
+
+
+def _rango_formato(path: Path) -> int:
+    try:
+        return PREFERENCIA_FORMATO.index(path.suffix.lower())
+    except ValueError:
+        return len(PREFERENCIA_FORMATO)
+
+
+def _titulo_de_fichero(path: Path) -> str:
+    """Titulo de la cancion, de la etiqueta si la hay y si no del nombre.
+
+    El nombre viene como '04 - Miedo.flac' o, cuando lo puso ytdl-sub,
+    '04 - Leiva - Miedo.opus'; nos quedamos con el ultimo trozo."""
+    try:
+        from mutagen import File as MutagenFile
+
+        audio = MutagenFile(path, easy=True)
+        if audio and audio.tags:
+            valor = audio.tags.get("title")
+            if valor and str(valor[0]).strip():
+                return str(valor[0]).strip()
+    except Exception:  # noqa: BLE001
+        pass
+    tronco = re.sub(r"^\d{1,3}\s*[-.]\s*", "", path.stem)
+    return tronco.split(" - ")[-1].strip() or path.stem
+
+
+
+def find_duplicate_tracks() -> list[dict]:
+    """La misma cancion guardada dos veces en la misma carpeta de album.
+
+    Pasa cuando un disco se ha traido dos veces en formatos distintos (un rip
+    en FLAC y la descarga en opus). Lidarr enlaza uno solo, pero Navidrome y
+    Jellyfin listan los dos, asi que cada cancion sale duplicada.
+
+    Tambien recoge los ficheros basura '._algo' que deja macOS y los de
+    tamano cero, que no son audio aunque lo parezcan por la extension.
+    """
+    hallazgos: list[dict] = []
+    if not LIBRARY_PATH.is_dir():
+        return hallazgos
+    for artist_dir in sorted(LIBRARY_PATH.iterdir()):
+        if not artist_dir.is_dir() or artist_dir.name.startswith("_"):
+            continue
+        for album_dir in sorted(artist_dir.iterdir()):
+            if not album_dir.is_dir():
+                continue
+            basura, por_duracion = [], {}
+            for f in sorted(album_dir.iterdir()):
+                if not f.is_file() or f.suffix.lower() not in AUDIO_EXTENSIONS:
+                    continue
+                if f.name.startswith("._") or f.stat().st_size == 0:
+                    basura.append(f)
+                    continue
+                d = _file_duration(f)
+                if not d:
+                    basura.append(f)
+                    continue
+                # Dos copias del mismo tema tienen que coincidir en titulo Y
+                # en duracion. Solo por duracion no vale: dos canciones
+                # distintas del mismo disco pueden durar lo mismo, y
+                # apartariamos una cancion buena creyendo que sobra.
+                titulo = _normalize(_titulo_de_fichero(f))
+                # Con el titulo mandando, se puede ser mas laxo con la
+                # duracion: dos codificaciones del mismo tema pueden diferir
+                # unos segundos por el silencio del final.
+                clave = next(
+                    (
+                        k
+                        for k in por_duracion
+                        if k[0] == titulo and abs(k[1] - d) <= DURATION_TOLERANCE_S
+                    ),
+                    (titulo, round(d, 1)),
+                )
+                por_duracion.setdefault(clave, []).append(f)
+            sobran = []
+            for _clave, files in por_duracion.items():
+                if len(files) < 2:
+                    continue
+                files.sort(key=lambda f: (_rango_formato(f), -f.stat().st_size))
+                sobran.extend(files[1:])
+            if sobran or basura:
+                hallazgos.append(
+                    {
+                        "artista": artist_dir.name,
+                        "album": album_dir.name,
+                        "sobran": sobran,
+                        "basura": basura,
+                        "se_queda": sorted({grupo[0].suffix.lower() for grupo in por_duracion.values() if len(grupo) > 1}),
+                    }
+                )
+    return hallazgos
+
+
+def tidy_duplicate_tracks(apply: bool = False) -> tuple[bool, str]:
+    """Aparta (no borra) las copias sobrantes de la misma cancion."""
+    hallazgos = find_duplicate_tracks()
+    if not hallazgos:
+        return True, "No hay canciones duplicadas dentro de ningun album."
+
+    total = sum(len(h["sobran"]) for h in hallazgos)
+    basura = sum(len(h["basura"]) for h in hallazgos)
+    if not apply:
+        detalle = "; ".join(
+            f"{h['artista']} / {h['album']}: {len(h['sobran'])} de sobra"
+            + (f", se queda {'/'.join(h['se_queda'])}" if h["sobran"] else "")
+            for h in hallazgos[:8]
+        )
+        cola = f" y {basura} fichero(s) basura" if basura else ""
+        return True, (
+            f"{total} cancion(es) duplicadas en {len(hallazgos)} album(es){cola}. {detalle}"
+        )
+
+    movidos, errores = 0, []
+    artistas: set[str] = set()
+    for h in hallazgos:
+        destino = QUARANTINE_PATH / h["artista"] / h["album"]
+        try:
+            destino.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            errores.append(f"{h['album']}: {exc}")
+            continue
+        for f in h["sobran"] + h["basura"]:
+            objetivo = destino / f.name
+            n = 1
+            while objetivo.exists():
+                objetivo = destino / f"{f.stem} ({n}){f.suffix}"
+                n += 1
+            try:
+                # shutil.move y no Path.rename: la libreria y la cuarentena
+                # estan en montajes distintos, y rename no cruza dispositivos
+                # ("Invalid cross-device link").
+                shutil.move(str(f), str(objetivo))
+                movidos += 1
+                artistas.add(h["artista"])
+            except OSError as exc:
+                errores.append(f"{f.name}: {exc}")
+
+    for artista in artistas:
+        aid = lidarr_artist_id(artista)
+        if aid is not None:
+            try:
+                lidarr_post("/command", {"name": "RescanFolders", "artistIds": [aid]})
+            except Exception:  # noqa: BLE001
+                pass
+
+    msg = (
+        f"Apartadas {movidos} copia(s) duplicadas a '{QUARANTINE_PATH}/' (no se ha borrado nada). "
+        "Se ha quedado la de mejor formato de cada cancion."
+    )
+    if errores:
+        msg += f" Errores: {'; '.join(errores[:3])}"
+    if movidos:
+        notify_telegram(f"\U0001f9f9 Limpieza: {movidos} copia(s) duplicadas apartadas")
+    return (not errores), msg
 
 
 def relink_library_folder(
@@ -555,7 +719,7 @@ def tidy_loose_files(apply: bool = False) -> tuple[bool, str]:
                 dest = dest_dir / f"{path.stem} ({n}){path.suffix}"
                 n += 1
             try:
-                path.rename(dest)
+                shutil.move(str(path), str(dest))
                 moved += 1
                 touched_artists.add(artist)
             except OSError as exc:

@@ -175,6 +175,13 @@ PAGE = """
           <form method="post" action="{{ url_for('tidy_loose') }}">
             <button class="ghost" style="width:100%" type="submit" title="Lista los ficheros de audio tirados sueltos en la raiz de cada artista">Revisar sueltos</button>
           </form>
+          <form method="post" action="{{ url_for('tidy_dupes') }}">
+            <button class="ghost" style="width:100%" type="submit" title="Busca la misma cancion guardada dos veces en un album (p. ej. el mismo disco en FLAC y en opus), que hace que salga duplicada en Navidrome">Revisar duplicadas</button>
+          </form>
+          <form method="post" action="{{ url_for('tidy_dupes') }}" onsubmit="return confirm('Aparta las copias sobrantes de cada cancion, quedandose con la de mejor formato. No borra nada. Continuar?');">
+            <input type="hidden" name="apply" value="1">
+            <button class="ghost" style="width:100%" type="submit" title="Mueve (no borra) las copias de sobra fuera de la libreria">Apartar duplicadas</button>
+          </form>
           <form method="post" action="{{ url_for('tidy_loose') }}" onsubmit="return confirm('Aparta a la carpeta _sueltos los ficheros sueltos que son duplicado exacto de una pista ya colocada. No borra nada. Continuar?');">
             <input type="hidden" name="apply" value="1">
             <button class="ghost" style="width:100%" type="submit" title="Mueve (no borra) los duplicados sueltos fuera de la libreria">Apartar duplicados sueltos</button>

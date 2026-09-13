@@ -198,8 +198,13 @@ def match_file_to_track(
         score = title_score(t)
         if score > best_score:
             best, best_score = t, score
-    if best is not None and best_score >= 0.85 and dur_matches(best) is not False:
-        return best, "titulo"
+    if best is not None and best_score >= 0.85:
+        # Un titulo CASI exacto (>=95%) pesa mas que una duracion que no
+        # cuadra del todo: distintos rips del mismo directo recortan el
+        # silencio de entrada/salida de forma distinta y pueden diferir mas
+        # de la tolerancia normal sin ser una cancion distinta.
+        if dur_matches(best) is not False or best_score >= 0.95:
+            return best, "titulo"
 
     # 2) Por posicion, pero solo si el titulo o la duracion lo respaldan.
     m = re.match(r"^(\d{1,3})\s*-\s*", fname)
@@ -257,7 +262,8 @@ def _tracks_by_absolute_position(tracks: list[dict]) -> dict[int, dict]:
 
 _TRACK_NOISE_SUFFIXES = re.compile(
     r"\s*\((?:Audio|Audio Oficial|Lyric Video|Official Video|Official Music Video|"
-    r"Video Oficial|Video Lyric|Visualizer|Official Audio)\)\s*$",
+    r"Video Oficial|Video Lyric|Visualizer|Official Audio|"
+    r"Directo[^)]*|Live[^)]*|En Directo[^)]*)\)\s*$",
     re.IGNORECASE,
 )
 
