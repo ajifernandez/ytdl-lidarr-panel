@@ -95,20 +95,25 @@ def verify_library(artist_name: str | None = None) -> tuple[bool, str]:
             ]
             if not bad:
                 continue
-            # Si cada fichero encaja por duracion con ALGUNA otra pista del
-            # mismo album, el audio es correcto y solo estan en la ranura
-            # equivocada: eso lo arregla "Recolocar pistas".
-            pool = list(expected)
-            reseats = 0
-            for d in durations:
-                if not d:
-                    continue
-                cands = [(abs(d - e), k) for k, e in enumerate(pool) if e and abs(d - e) <= DURATION_TOLERANCE_S]
+            # "Recolocable" significa que los ficheros MAL COLOCADOS tienen
+            # sitio en alguna otra pista del album: eso lo arregla "Recolocar
+            # pistas". Antes se miraba si el album entero cuadraba, y un disco
+            # con 11 pistas bien y 1 rara salia como recolocable aunque esa
+            # una no tuviese hueco en ninguna parte.
+            libres = [
+                e
+                for t, d, e in zip(ts, durations, expected)
+                if not (d and e and abs(d - e) <= DURATION_TOLERANCE_S)
+            ]
+            colocables = 0
+            for _t, d, _e in bad:
+                cands = [(abs(d - h), k) for k, h in enumerate(libres) if h and abs(d - h) <= DURATION_TOLERANCE_S]
                 if cands:
-                    reseats += 1
-                    pool[min(cands)[1]] = None
-            have = len([d for d in durations if d])
-            kind = "recolocable" if have and reseats >= have * 0.8 else "edicion distinta"
+                    colocables += 1
+                    libres[min(cands)[1]] = None
+            kind = "recolocable" if colocables == len(bad) else (
+                f"{colocables} recolocable(s) de {len(bad)}" if colocables else "edicion distinta"
+            )
             problems.append(
                 f"{art['artistName']} / {albums.get(aid, {}).get('title', '?')}: "
                 f"{len(bad)} de {len(pairs)} mal ({kind})"
