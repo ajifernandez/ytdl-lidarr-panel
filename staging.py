@@ -28,7 +28,7 @@ from config import (
     YTDL_SUB_RUN_USER,
 )
 
-from matching import extract_mbid
+from matching import _normalize, extract_mbid
 from state import load_dismissed, save_dismissed
 
 from notifications import notify_telegram
@@ -63,19 +63,27 @@ def add_artist(name: str, url: str, category: str) -> None:
     """Anade una URL a un artista. Si el artista ya existe (en cualquier
     categoria) con otra URL, la agrega a una lista en vez de sobreescribirla
     -- ytdl-sub acepta una lista de URLs por artista y las descarga todas
-    bajo la misma carpeta."""
+    bajo la misma carpeta.
+
+    La clave se compara sin distinguir mayusculas ni tildes ('Mago de Oz',
+    'Mago De Oz' y 'Mägo de Oz' son el mismo artista): ytdl-sub crea una
+    carpeta de staging POR CLAVE EXACTA, y anadir el mismo artista con una
+    variante distinta de acentuacion partia la descarga en varias carpetas
+    que ni Lidarr ni el panel volvian a juntar."""
     data = load_subscriptions()
     releases = data.setdefault("YouTube Releases", {})
+    target = _normalize(name)
 
     for artists in releases.values():
-        if name in (artists or {}):
-            existing = artists[name]
-            urls = list(existing) if isinstance(existing, list) else [existing]
-            if url not in urls:
-                urls.append(url)
-            artists[name] = urls
-            save_subscriptions(data)
-            return
+        for existing_name in list(artists or {}):
+            if _normalize(existing_name) == target:
+                existing = artists[existing_name]
+                urls = list(existing) if isinstance(existing, list) else [existing]
+                if url not in urls:
+                    urls.append(url)
+                artists[existing_name] = urls
+                save_subscriptions(data)
+                return
 
     cat_key = f"= {category}"
     releases.setdefault(cat_key, {})
@@ -88,7 +96,9 @@ def scan_staging() -> dict[str, dict]:
     if not STAGING_PATH.is_dir():
         return result
     for artist_dir in sorted(STAGING_PATH.iterdir()):
-        if not artist_dir.is_dir():
+        # '_sueltos' es la cuarentena de tidy_loose_files/tidy_duplicate_tracks,
+        # no un artista: sin este filtro salia listada como una mas en la vista.
+        if not artist_dir.is_dir() or artist_dir.name.startswith("_"):
             continue
         releases = []
         total_size = 0
@@ -190,6 +200,19 @@ def delete_staging_folder(artist: str, folder: str) -> tuple[bool, str]:
     save_dismissed(dismissed)
     return True, f"Carpeta '{folder}' borrada ({n} archivo(s))."
 
+
+def _carpeta_existente_de(artist: str) -> str | None:
+    """Nombre de carpeta ya existente para este artista, comparando sin
+    distinguir mayusculas ni tildes."""
+    if not STAGING_PATH.is_dir():
+        return None
+    target = _normalize(artist)
+    for d in STAGING_PATH.iterdir():
+        if d.is_dir() and _normalize(d.name) == target:
+            return d.name
+    return None
+
+
 def direct_ytdlp_download(artist: str, folder: str, url: str, job=None) -> tuple[bool, str]:
     """Descarga directa con yt-dlp dentro del contenedor de ytdl-sub, sin
     pasar por su sistema de suscripciones/archive. Sirve cuando ytdl-sub se
@@ -202,6 +225,11 @@ def direct_ytdlp_download(artist: str, folder: str, url: str, job=None) -> tuple
         import docker
     except ImportError:
         return False, "Falta el paquete 'docker' en el panel."
+    # Si ya hay una carpeta de este artista con otra mayuscula/tilde, se
+    # reutiliza esa: crear una carpeta nueva por 'Mago de Oz' vs 'Mägo de Oz'
+    # partia las descargas de un mismo artista en carpetas que Lidarr no
+    # volvia a juntar.
+    artist = _carpeta_existente_de(artist) or artist
     dest = f"/music/{artist}/{folder}"
     destino_local = STAGING_PATH / artist / folder
 
