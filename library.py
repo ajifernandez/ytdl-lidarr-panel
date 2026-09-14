@@ -412,6 +412,79 @@ def tidy_duplicate_tracks(apply: bool = False) -> tuple[bool, str]:
     return (not errores), msg
 
 
+def find_orphan_files() -> dict[str, list[Path]]:
+    """Ficheros de audio que ya no corresponde a ninguna pista de Lidarr.
+
+    Pasan cuando 'Elegir edicion' cambia el numero de discos de un album: los
+    ficheros del CD2 que ya no existe se quedan huerfanos dentro de su
+    carpeta, y Navidrome los agrupa como un mini-album sin nombre porque
+    nunca se reetiquetan (retag_library solo toca lo que Lidarr conoce)."""
+    out: dict[str, list[Path]] = {}
+    try:
+        artists = lidarr_get("/artist")
+    except requests.RequestException:
+        return out
+    for art in artists:
+        artist_dir = LIBRARY_PATH / art["artistName"]
+        if not artist_dir.is_dir():
+            continue
+        try:
+            known = {
+                str(local_path(f["path"]))
+                for f in lidarr_get("/trackfile", artistId=art["id"])
+                if f.get("path")
+            }
+        except requests.RequestException:
+            continue
+        huerfanos = [
+            f
+            for f in artist_dir.rglob("*")
+            if f.is_file()
+            and f.suffix.lower() in AUDIO_EXTENSIONS
+            and f.parent != artist_dir  # la raiz ya la cubre find_loose_files
+            and str(f) not in known
+        ]
+        if huerfanos:
+            out[art["artistName"]] = huerfanos
+    return out
+
+
+def tidy_orphan_files(apply: bool = False) -> tuple[bool, str]:
+    """Aparta (no borra) los ficheros huerfanos que encuentra find_orphan_files."""
+    huerfanos = find_orphan_files()
+    if not huerfanos:
+        return True, "No hay ficheros huerfanos de discos/ediciones antiguas."
+    total = sum(len(v) for v in huerfanos.values())
+    if not apply:
+        detalle = "; ".join(f"{a}: {len(fs)}" for a, fs in huerfanos.items())
+        return True, f"{total} fichero(s) huerfano(s) en {len(huerfanos)} artista(s). {detalle}"
+
+    movidos, errores = 0, []
+    for artist, files in huerfanos.items():
+        for f in files:
+            dest_dir = QUARANTINE_PATH / artist / f.parent.name
+            try:
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(f), str(dest_dir / f.name))
+                movidos += 1
+            except OSError as exc:
+                errores.append(f"{f.name}: {exc}")
+        # limpiar subcarpetas de disco que se han quedado vacias (CD2, etc.)
+        for sub in {f.parent for f in files}:
+            try:
+                if sub.is_dir() and not any(sub.iterdir()):
+                    sub.rmdir()
+            except OSError:
+                pass
+
+    msg = f"Apartados {movidos} fichero(s) huerfano(s) a '{QUARANTINE_PATH}/' (no se ha borrado nada)."
+    if errores:
+        msg += f" Errores: {'; '.join(errores[:3])}"
+    if movidos:
+        notify_telegram(f"\U0001f9f9 Limpieza: {movidos} fichero(s) huerfano(s) apartados")
+    return (not errores), msg
+
+
 def relink_library_folder(
     artist_name: str, album: dict, folder: str, artist_id: int
 ) -> tuple[int, list[str]]:

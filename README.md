@@ -109,6 +109,13 @@ hasta el final. El reproductor muestra un titulo y suena otra cosa.
 - **Apartar duplicados sueltos** — mueve (no borra) a `<staging>/_sueltos/` los
   que son duplicado exacto de una pista ya colocada. Los que no existen en
   ningun album se dejan y se listan, porque esos hay que importarlos.
+- **Revisar duplicadas** / **Apartar duplicadas** — la misma cancion dos veces
+  DENTRO de la carpeta de un album (p. ej. el mismo disco en FLAC y en opus).
+  Se queda con la de mejor formato.
+- **Apartar huerfanos de ediciones** — ficheros que Lidarr ya no conoce porque
+  `Elegir edicion` cambio el numero de discos del album (un CD2 que sobra tras
+  pasar a una edicion de un solo disco). Sin esto, Navidrome los agrupaba como
+  un mini-album sin nombre.
 - **Verificar libreria** — comprueba que ningun fichero esta guardado bajo el
   titulo de otra cancion, comparando duraciones contra Lidarr.
 - **Forzar descarga de ytdl-sub ahora** — lanza el ciclo de descargas sin

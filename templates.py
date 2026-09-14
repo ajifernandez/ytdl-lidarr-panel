@@ -182,6 +182,10 @@ PAGE = """
             <input type="hidden" name="apply" value="1">
             <button class="ghost" style="width:100%" type="submit" title="Mueve (no borra) las copias de sobra fuera de la libreria">Apartar duplicadas</button>
           </form>
+          <form method="post" action="{{ url_for('tidy_orphans') }}" onsubmit="return confirm('Aparta los ficheros de discos/ediciones antiguas que Lidarr ya no conoce (p. ej. un CD2 que quedo huerfano al cambiar de edicion). No borra nada. Continuar?');">
+            <input type="hidden" name="apply" value="1">
+            <button class="ghost" style="width:100%" type="submit" title="Para cuando Elegir edicion deja carpetas de disco huerfanas que salen como album fantasma en Navidrome">Apartar huerfanos de ediciones</button>
+          </form>
           <form method="post" action="{{ url_for('tidy_loose') }}" onsubmit="return confirm('Aparta a la carpeta _sueltos los ficheros sueltos que son duplicado exacto de una pista ya colocada. No borra nada. Continuar?');">
             <input type="hidden" name="apply" value="1">
             <button class="ghost" style="width:100%" type="submit" title="Mueve (no borra) los duplicados sueltos fuera de la libreria">Apartar duplicados sueltos</button>

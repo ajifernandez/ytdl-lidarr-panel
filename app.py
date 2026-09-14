@@ -49,6 +49,7 @@ from library import (
     repair_lidarr_link,
     tidy_duplicate_tracks,
     tidy_loose_files,
+    tidy_orphan_files,
     verify_library,
 )
 from matching import _normalize, clean_title, extract_mbid, match_album, resolve_album, suggest_album
@@ -422,6 +423,16 @@ def tidy_dupes():
         return redirect(url_for("index", message=msg, ok=1 if ok else 0))
     jobs.lanzar("limpieza", "Apartar canciones duplicadas", tidy_duplicate_tracks, True)
     return redirect(url_for("index", message="Apartando copias duplicadas. El resultado sale arriba, en Actividad.", ok=1))
+
+
+@app.route("/tidy_orphans", methods=["POST"])
+def tidy_orphans():
+    apply = request.form.get("apply") == "1"
+    if not apply:
+        ok, msg = tidy_orphan_files(apply=False)
+        return redirect(url_for("index", message=msg, ok=1 if ok else 0))
+    jobs.lanzar("limpieza", "Apartar ficheros huerfanos", tidy_orphan_files, True)
+    return redirect(url_for("index", message="Apartando huerfanos. El resultado sale arriba, en Actividad.", ok=1))
 
 
 @app.route("/tidy_loose", methods=["POST"])

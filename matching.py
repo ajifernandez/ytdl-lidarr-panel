@@ -57,6 +57,44 @@ def _similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, a, b).ratio()
 
 
+
+_FOLDER_TYPE_HINT = re.compile(
+    r"^\s*(album|ep|single|lp)\s*[-:]\s*|\s*[-:]?\s*(ep|single|lp)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _folder_type_hint(folder_name: str) -> str | None:
+    """Que tipo de lanzamiento sugiere el propio nombre de la carpeta
+    ('EP - Titulo', 'Titulo - EP'...), antes de que clean_title lo borre.
+
+    Sirve para no emparejar una carpeta claramente marcada como EP con el
+    album de mismo nombre (y viceversa) cuando el titulo por si solo no
+    basta para distinguirlos."""
+    name = re.sub(r"^\[\d{4}\]\s*", "", folder_name)
+    m = _FOLDER_TYPE_HINT.search(name)
+    if not m:
+        return None
+    word = (m.group(1) or m.group(2) or "").lower()
+    return {"lp": "Album", "album": "Album", "ep": "EP", "single": "Single"}[word]
+
+
+def _type_bonus(hint: str | None, album: dict) -> float:
+    if not hint:
+        return 0.0
+    album_type = (album.get("albumType") or "").strip()
+    if not album_type:
+        return 0.0
+    if hint == album_type:
+        return 0.05
+    # Solo penaliza la confusion Album<->EP/Single, que es la que de verdad
+    # lleva a vincular el disco equivocado; "Broadcast"/"Other" son menos
+    # fiables en MusicBrainz como para descartar por ellos.
+    if {hint, album_type} <= {"Album", "EP", "Single"}:
+        return -0.05
+    return 0.0
+
+
 def match_album(folder_name: str, albums: list[dict]) -> dict | None:
     """Empareja carpeta -> album de Lidarr.
 
@@ -67,12 +105,18 @@ def match_album(folder_name: str, albums: list[dict]) -> dict | None:
     target = _normalize(clean_title(folder_name))
     if not target:
         return None
-    for album in albums:
-        if _normalize(clean_title(album["title"])) == target:
-            return album
+    hint = _folder_type_hint(folder_name)
+    exactos = [a for a in albums if _normalize(clean_title(a["title"])) == target]
+    if exactos:
+        # Titulo exacto tras limpiar: manda el tipo si hay mas de un
+        # candidato exacto (album y EP con el mismo nombre no son rara vez
+        # el mismo disco en dos ediciones distintas de MusicBrainz).
+        if len(exactos) > 1 and hint:
+            exactos.sort(key=lambda a: _type_bonus(hint, a), reverse=True)
+        return exactos[0]
     best, best_score = None, 0.0
     for album in albums:
-        score = _similarity(target, _normalize(clean_title(album["title"])))
+        score = _similarity(target, _normalize(clean_title(album["title"]))) + _type_bonus(hint, album)
         if score > best_score:
             best, best_score = album, score
     return best if best_score >= AUTO_MATCH_THRESHOLD else None
@@ -89,6 +133,7 @@ def suggest_album(
     target = _normalize(clean_title(folder_name))
     if not target:
         return None, 0.0
+    hint = _folder_type_hint(folder_name)
     taken = taken or set()
     best, best_score = None, 0.0
     for album in albums:
@@ -111,6 +156,7 @@ def suggest_album(
         if target and other:
             if other.startswith(target + " ") or target.startswith(other + " "):
                 score = max(score, 0.80)
+        score += _type_bonus(hint, album)
         if score > best_score:
             best, best_score = album, score
     if best is not None and best_score >= SUGGEST_MATCH_THRESHOLD:
