@@ -108,11 +108,13 @@ def match_album(folder_name: str, albums: list[dict]) -> dict | None:
     hint = _folder_type_hint(folder_name)
     exactos = [a for a in albums if _normalize(clean_title(a["title"])) == target]
     if exactos:
-        # Titulo exacto tras limpiar: manda el tipo si hay mas de un
-        # candidato exacto (album y EP con el mismo nombre no son rara vez
-        # el mismo disco en dos ediciones distintas de MusicBrainz).
-        if len(exactos) > 1 and hint:
-            exactos.sort(key=lambda a: _type_bonus(hint, a), reverse=True)
+        # Titulo exacto tras limpiar: con mas de un candidato (dos ediciones
+        # de MusicBrainz mal separadas con el mismo nombre, ej. dos entradas
+        # de 'Cientocero'), manda primero que este monitorizado -- el otro es
+        # el que se desmonitorizo a proposito por ser el equivocado -- y
+        # despues el tipo (album/EP) si el nombre de la carpeta lo sugiere.
+        if len(exactos) > 1:
+            exactos.sort(key=lambda a: (a.get("monitored", True), _type_bonus(hint, a)), reverse=True)
         return exactos[0]
     best, best_score = None, 0.0
     for album in albums:
@@ -157,6 +159,8 @@ def suggest_album(
             if other.startswith(target + " ") or target.startswith(other + " "):
                 score = max(score, 0.80)
         score += _type_bonus(hint, album)
+        if not album.get("monitored", True):
+            score -= 0.05
         if score > best_score:
             best, best_score = album, score
     if best is not None and best_score >= SUGGEST_MATCH_THRESHOLD:

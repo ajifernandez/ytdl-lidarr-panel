@@ -143,10 +143,7 @@ def choose_best_release(artist_name: str, album_title: str) -> tuple[bool, str]:
         albums = lidarr_albums_for_artist(artist_id)
     except requests.RequestException as exc:
         return False, f"Fallo leyendo albumes: {exc}"
-    target = _normalize(clean_title(album_title))
-    album = next((a for a in albums if _normalize(a["title"]) == target), None) or match_album(
-        album_title, albums
-    )
+    album = match_album(album_title, albums)
     if album is None:
         return False, f"No encuentro el album '{album_title}' en Lidarr."
 
@@ -561,10 +558,7 @@ def fix_album_slots(artist_name: str, album_title: str) -> tuple[bool, str]:
         albums = lidarr_albums_for_artist(artist_id)
     except requests.RequestException as exc:
         return False, f"Fallo leyendo albumes: {exc}"
-    target = _normalize(clean_title(album_title))
-    album = next((a for a in albums if _normalize(a["title"]) == target), None) or match_album(
-        album_title, albums
-    )
+    album = match_album(album_title, albums)
     if album is None:
         return False, f"No encuentro el album '{album_title}' en Lidarr."
 
