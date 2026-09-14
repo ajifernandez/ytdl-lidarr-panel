@@ -219,6 +219,16 @@ queda huerfano en cuanto Lidarr o la recolocacion renombran el audio.
 
 ---
 
+## Artistas recien anadidos en Lidarr
+
+Un artista dado de alta en Lidarr pero sin nada descargado todavia aparece en
+el panel marcado **"En Lidarr, sin descargas"**, con un aviso de que hace
+falta anadir un canal o playlist suya. Antes, el panel solo listaba artistas
+con una carpeta de staging ya creada, asi que uno recien anadido en Lidarr
+sencillamente no aparecia en ningun sitio.
+
+---
+
 ## Un artista, una sola carpeta
 
 Añadir la misma persona con distinta mayúscula o tilde ('Mago de Oz', 'Mägo

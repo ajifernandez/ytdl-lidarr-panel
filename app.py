@@ -243,6 +243,46 @@ def index():
             }
         )
 
+    # Artistas dados de alta en Lidarr que aun no tienen ninguna carpeta de
+    # staging (recien anadidos, o su suscripcion todavia no ha descargado
+    # nada). Sin esto, un artista nuevo en Lidarr no aparecia en el panel
+    # hasta la primera descarga, y no habia forma de saber por que faltaba.
+    staged_normalized = {_normalize(a) for a in staging}
+    for name in sorted(lidarr_names - staged_normalized):
+        artist_id = lidarr_artist_id(name)
+        if artist_id is None:
+            continue
+        albums = lidarr_albums_for_artist(artist_id)
+        gaps = []
+        for al in albums:
+            st = al.get("statistics") or {}
+            have, total = st.get("trackFileCount", 0), st.get("trackCount", 0)
+            if total >= 4 and have < total:
+                gaps.append(
+                    {
+                        "title": al["title"],
+                        "have": have,
+                        "total": total,
+                        "mbid": al.get("foreignAlbumId"),
+                        "year": (al.get("releaseDate") or "")[:4],
+                    }
+                )
+        gaps.sort(key=lambda g: (g["total"] - g["have"]), reverse=True)
+        artists.append(
+            {
+                "name": lidarr_get(f"/artist/{artist_id}").get("artistName", name),
+                "groups": [],
+                "importable_total": 0,
+                "suggestions_total": 0,
+                "lidarr_only": [],
+                "gaps": gaps,
+                "tracks_have": sum((a.get("statistics") or {}).get("trackFileCount", 0) for a in albums),
+                "tracks_total": sum((a.get("statistics") or {}).get("trackCount", 0) for a in albums),
+                "sin_descargas": True,
+            }
+        )
+        lidarr_urls.setdefault(name, lidarr_artist_url(name))
+
     return render_template_string(
         PAGE,
         artists=artists,

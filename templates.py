@@ -298,7 +298,9 @@ PAGE = """
 <details class="artist" data-artist="{{ artist.name }}" open>
   <summary>
     <span class="artist-name">{{ artist.name }}</span>
-    {% if artist.name|norm in lidarr_names %}
+    {% if artist.get('sin_descargas') %}
+      <span class="badge status-pending" title="Esta en Lidarr pero aun no tiene ninguna carpeta descargada">En Lidarr, sin descargas</span>
+    {% elif artist.name|norm in lidarr_names %}
       <span class="badge status-imported">En Lidarr</span>
     {% else %}
       <form method="post" action="{{ url_for('add_to_lidarr') }}" onclick="event.stopPropagation()">
