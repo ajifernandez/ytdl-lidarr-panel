@@ -212,6 +212,16 @@ queda huerfano en cuanto Lidarr o la recolocacion renombran el audio.
 
 ---
 
+## Un artista, una sola carpeta
+
+Añadir la misma persona con distinta mayúscula o tilde ('Mago de Oz', 'Mägo
+de Oz') creaba tres carpetas de staging y tres entradas en `subscriptions.yaml`
+que ni Lidarr ni el panel volvían a juntar solas. `add_artist` y la descarga
+directa ahora comparan sin distinguir mayúsculas ni tildes antes de crear nada
+nuevo, así que basta con escribir el nombre razonablemente parecido.
+
+---
+
 ## Por que un album sigue incompleto
 
 Si a un album le faltan pistas y su carpeta de descargas esta vacia, **no hay
