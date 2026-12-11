@@ -112,10 +112,11 @@ def classify_release(
         label = TYPE_LABELS.get(lidarr_album.get("albumType", "Album"), lidarr_album.get("albumType", "Album"))
         if "Live" in (lidarr_album.get("secondaryTypes") or []):
             label += " (directo)"
-        percent = lidarr_album["statistics"].get("percentOfTracks", 0)
+        statistics = lidarr_album.get("statistics") or {}
+        percent = statistics.get("percentOfTracks", 0)
         if percent >= 100:
             status = "imported"
-        elif lidarr_album["statistics"]["trackFileCount"] > 0:
+        elif statistics.get("trackFileCount", 0) > 0:
             status = "partial"
         else:
             status = "pending"
